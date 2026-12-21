@@ -1,0 +1,303 @@
+SLURM 9550131 64 x1000c2s3b0n0 Mon Dec 21 10:02:50 UTC 2026
+Digest inventory matches evidence/sources.sha256 38
+Checked 120 exact matrix identities, rank-one completion and three negative controls.
+Checked a common coupling. Independent budgets and coordinate prices can fail.
+Checked specified-pair assignments and a synthetic five-partition price table.
+Checked 256 exact softmax rescalings, a persistent tie and strict weak duality.
+Exact diagnostics passed.
+BEGIN LEAN
+Pinned mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+Pinned plausible b7eb3304aeae834b12dda98993a37f6a41f6f0bb
+Pinned LeanSearchClient 5f4d51b81cbd3f6b32b156bfad9056621a040404
+Pinned importGraph 16f02aa7642864af59f1ff0e384a015994db9118
+Pinned proofwidgets 4be2e3d5087eeb272cf5a8853b8f9dd025ef5957
+Pinned aesop 3448c0bcc5ce01b2d1546e483ec3620e32df3d0e
+Pinned Qq 92c15be17b7caf78c2ad767ec40f89052d908d81
+Pinned batteries 4488d40d070b9700d4d5a6aa342f0d40c31b2a2d
+Pinned Cli 6130a47896ce867c6a4a55373441e59e565bad0f
+Verified nine dependency HEADs.
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Checking Coupling.lean
+'MNL.scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Coupled.mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Coupled.diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Coupled.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Coupled.logit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Marginal.lean
+'MNL.admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.no_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.unit_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Regression.lean
+'MNL.Likelihood.linear_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Likelihood.regression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Likelihood.station' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Likelihood.optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Stationarity.lean
+'MNL.Likelihood.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Likelihood.from_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Likelihood.variational' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Softmax.lean
+'MNL.normal_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.strict_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.true_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.group_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.strict_group' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Partial.lean
+'MNL.along' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.across' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Infimum.lean
+'MNL.Groups.error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Groups.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Groups.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Groups.path_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Groups.exact_inf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Groups.unattained' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Sample.lean
+'MNL.inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.partial_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Probability.lean
+'MNL.total_prob' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.row_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.fitted' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Coercive.lean
+'MNL.Block.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Block.below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Block.cont_worst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Block.cont_risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Block.coercive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Block.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Midpoint.lean
+'MNL.Block.midway' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Block.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Block.normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Block.mid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Unique.lean
+'MNL.Block.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Block.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Weights.lean
+'MNL.Split.Mix.support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Split.Mix.le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Split.Mix.tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Split.Mix.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Split.Mix.only' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Retain.lean
+'MNL.Split.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Split.choose_groups' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Split.Marks.equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Split.Marks.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Split.Marks.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Slacks.lean
+'MNL.young' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.refine_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.small_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Refine.lean
+'MNL.Split.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Split.repaired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Split.tails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Split.perturb' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Assemble.lean
+'MNL.Split.integrated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Split.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Partitions.lean
+'MNL.Threshold.le_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Threshold.tau_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Threshold.above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Threshold.collect' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Hierarchy.lean
+'MNL.Threshold.finest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Threshold.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Threshold.half' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Break.lean
+'MNL.weak_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.population_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Escape.lean
+'MNL.divergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.leave_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Boundary.lean
+'MNL.improving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Interpolation.lean
+'MNL.Interpolation.equal_grams' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Interpolation.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Interpolation.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Interpolation.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Interpolation.sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Derivative.lean
+'MNL.Interpolation.symmetry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Interpolation.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Cells.lean
+'MNL.Cells.weak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Cells.expected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Cells.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Cells.sandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Preimage.lean
+'MNL.Auxiliary.pre_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Auxiliary.pre_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Auxiliary.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Auxiliary.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Auxiliary.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Completion.lean
+'MNL.Auxiliary.fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Auxiliary.inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Auxiliary.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Prices.lean
+'MNL.Upper.dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Upper.perturb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MNL.Upper.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN ROUTES
+MNL.fitted reaches 44 project constants including itself
+    MNL.fitted -> MNL.partial_fit
+    MNL.fitted -> MNL.partial_fit -> MNL.combine
+    MNL.fitted -> MNL.partial_fit -> MNL.combine -> MNL.inside
+    MNL.fitted -> MNL.partial_fit -> MNL.Groups.unattained
+    MNL.fitted -> MNL.partial_fit -> MNL.Groups.unattained -> MNL.Groups.exact_inf
+    MNL.fitted -> MNL.partial_fit -> MNL.Groups.unattained -> MNL.Groups.exact_inf -> MNL.Groups.path_limit
+    MNL.fitted -> MNL.partial_fit -> MNL.Groups.unattained -> MNL.Groups.exact_inf -> MNL.Groups.path_limit -> MNL.along
+    MNL.fitted -> MNL.partial_fit -> MNL.Groups.unattained -> MNL.Groups.error
+    MNL.fitted -> MNL.partial_fit -> MNL.Groups.unattained -> MNL.Groups.error -> MNL.across
+    MNL.fitted -> MNL.row_distance -> MNL.group_gap
+    MNL.fitted -> MNL.partial_fit -> MNL.Groups.unattained -> MNL.Groups.gap -> MNL.strict_group
+    MNL.fitted -> MNL.row_distance
+    MNL.fitted -> MNL.row_distance -> MNL.total_prob
+    NO ROUTE to MNL.Block.unique
+MNL.Block.unique reaches 24 project constants including itself
+    MNL.Block.unique -> MNL.Block.strict
+    MNL.Block.unique -> MNL.Block.strict -> MNL.Block.mid
+    MNL.Block.unique -> MNL.Block.strict -> MNL.Block.mid -> MNL.Block.midway
+    MNL.Block.unique -> MNL.Block.strict -> MNL.Block.mid -> MNL.Block.normalized
+    MNL.Block.unique -> MNL.Block.attained
+    MNL.Block.unique -> MNL.Block.attained -> MNL.Block.coercive
+    MNL.Block.unique -> MNL.Block.attained -> MNL.Block.coercive -> MNL.Block.cont_worst
+    MNL.Block.unique -> MNL.Block.attained -> MNL.Block.cont_risk
+    MNL.Block.unique -> MNL.Block.attained -> MNL.Block.coercive -> MNL.Block.below
+    MNL.Block.unique -> MNL.Block.attained -> MNL.Block.positive -> MNL.true_gap
+    NO ROUTE to MNL.partial_fit
+MNL.Split.Marks.separate reaches 22 project constants including itself
+    MNL.Split.Marks.separate -> MNL.Split.Marks.retained
+    MNL.Split.Marks.separate -> MNL.Split.Marks.retained -> MNL.Split.Marks.equality
+    MNL.Split.Marks.separate -> MNL.Split.choose_groups
+    MNL.Split.Marks.separate -> MNL.Split.choose_groups -> MNL.Split.distinct
+    MNL.Split.Marks.separate -> MNL.Split.choose_groups -> MNL.Split.distinct -> MNL.Split.Mix.only
+    MNL.Split.Marks.separate -> MNL.Split.choose_groups -> MNL.Split.Mix.support
+    MNL.Split.Marks.separate -> MNL.Split.Marks.retained -> MNL.Split.Mix.tie
+    MNL.Split.Marks.separate -> MNL.Split.Marks.retained -> MNL.Split.Marks.equality -> MNL.Split.Mix.le
+    NO ROUTE to MNL.Threshold.finest
+MNL.Split.assemble reaches 17 project constants including itself
+    MNL.Split.assemble -> MNL.Split.repaired
+    MNL.Split.assemble -> MNL.Split.integrated
+    MNL.Split.assemble -> MNL.Split.integrated -> MNL.Split.tails
+    MNL.Split.assemble -> MNL.Split.integrated -> MNL.Split.tails -> MNL.Split.bound
+    MNL.Split.assemble -> MNL.refine_budget
+    MNL.Split.assemble -> MNL.refine_budget -> MNL.fill
+    MNL.Split.assemble -> MNL.refine_budget -> MNL.fill -> MNL.young
+    MNL.Split.assemble -> MNL.refine_budget -> MNL.Coupled.mix
+    MNL.Split.assemble -> MNL.refine_budget -> MNL.Coupled.mix -> MNL.scaled
+    NO ROUTE to MNL.Threshold.half
+MNL.Threshold.finest reaches 15 project constants including itself
+    MNL.Threshold.finest -> MNL.Threshold.collect
+    MNL.Threshold.finest -> MNL.Threshold.collect -> MNL.Threshold.above
+    MNL.Threshold.finest -> MNL.Threshold.le_split
+    NO ROUTE to MNL.Block.attained
+MNL.Threshold.half reaches 17 project constants including itself
+    MNL.Threshold.half -> MNL.Threshold.complete
+    MNL.Threshold.half -> MNL.Threshold.complete -> MNL.Threshold.collect
+    MNL.Threshold.half -> MNL.Threshold.tau_le
+    MNL.Threshold.half -> MNL.Threshold.complete -> MNL.Threshold.le_split
+    NO ROUTE to MNL.Split.assemble
+MNL.Likelihood.variational reaches 19 project constants including itself
+    MNL.Likelihood.variational -> MNL.Likelihood.from_push
+    MNL.Likelihood.variational -> MNL.Likelihood.from_push -> MNL.Likelihood.transfer
+    MNL.Likelihood.variational -> MNL.Likelihood.optimum
+    MNL.Likelihood.variational -> MNL.Likelihood.optimum -> MNL.Likelihood.station -> MNL.Likelihood.regression
+    MNL.Likelihood.variational -> MNL.Likelihood.optimum -> MNL.Likelihood.station
+    MNL.Likelihood.variational -> MNL.Likelihood.optimum -> MNL.Likelihood.station -> MNL.Likelihood.linear_zero
+    NO ROUTE to MNL.boundary
+MNL.boundary reaches 21 project constants including itself
+    MNL.boundary -> MNL.improving
+    MNL.boundary -> MNL.improving -> MNL.no_flat
+    MNL.boundary -> MNL.divergence
+    MNL.boundary -> MNL.divergence -> MNL.leave_ball
+    MNL.boundary -> MNL.divergence -> MNL.leave_ball -> MNL.escape
+    MNL.boundary -> MNL.divergence -> MNL.population_drop
+    MNL.boundary -> MNL.divergence -> MNL.population_drop -> MNL.weak_drop
+    MNL.boundary -> MNL.divergence -> MNL.population_drop -> MNL.strict_drop
+    NO ROUTE to MNL.Likelihood.optimum
+MNL.unit_cost reaches 10 project constants including itself
+    MNL.unit_cost -> MNL.Coupled.same
+    MNL.unit_cost -> MNL.Coupled.same -> MNL.Coupled.diff
+    MNL.unit_cost -> MNL.Coupled.same -> MNL.Coupled.diff -> MNL.Coupled.mix
+    NO ROUTE to MNL.boundary
+MNL.Coupled.logit reaches 11 project constants including itself
+    MNL.Coupled.logit -> MNL.Coupled.same
+    MNL.Coupled.logit -> MNL.Coupled.diff
+    MNL.Coupled.logit -> MNL.Coupled.diff -> MNL.Coupled.mix
+    NO ROUTE to MNL.unit_cost
+MNL.Upper.joint reaches 14 project constants including itself
+    MNL.Upper.joint -> MNL.Upper.perturb
+    MNL.Upper.joint -> MNL.Upper.perturb -> MNL.Upper.dual
+    NO ROUTE to MNL.Auxiliary.construct
+MNL.Auxiliary.construct reaches 12 project constants including itself
+    MNL.Auxiliary.construct -> MNL.Auxiliary.inverse
+    MNL.Auxiliary.construct -> MNL.Auxiliary.fill
+    MNL.Auxiliary.construct -> MNL.Auxiliary.realize
+    MNL.Auxiliary.construct -> MNL.Auxiliary.realize -> MNL.Auxiliary.budget
+    MNL.Auxiliary.construct -> MNL.Auxiliary.realize -> MNL.Auxiliary.complete -> MNL.Auxiliary.pre_target
+    MNL.Auxiliary.construct -> MNL.Auxiliary.realize -> MNL.Auxiliary.budget -> MNL.Auxiliary.pre_gram
+    MNL.Auxiliary.construct -> MNL.Auxiliary.realize -> MNL.Auxiliary.complete
+    NO ROUTE to MNL.Interpolation.comparison
+MNL.Interpolation.comparison reaches 20 project constants including itself
+    MNL.Interpolation.comparison -> MNL.Interpolation.symmetry
+    MNL.Interpolation.comparison -> MNL.Interpolation.symmetry -> MNL.Interpolation.sign
+    MNL.Interpolation.comparison -> MNL.Interpolation.symmetry -> MNL.Interpolation.sign -> MNL.Interpolation.reduction
+    MNL.Interpolation.comparison -> MNL.Interpolation.symmetry -> MNL.Interpolation.sign -> MNL.Interpolation.positive
+    MNL.Interpolation.comparison -> MNL.Interpolation.symmetry -> MNL.Interpolation.equal_grams
+    MNL.Interpolation.comparison -> MNL.Interpolation.symmetry -> MNL.Interpolation.sign -> MNL.Interpolation.reduction -> MNL.Interpolation.expand
+    NO ROUTE to MNL.Cells.sandwich
+MNL.Cells.sandwich reaches 6 project constants including itself
+    MNL.Cells.sandwich -> MNL.Cells.expected
+    MNL.Cells.sandwich -> MNL.Cells.expected -> MNL.Cells.weak
+    MNL.Cells.sandwich -> MNL.Cells.order
+    NO ROUTE to MNL.Interpolation.comparison
+Proof dependency routes passed.
+END ROUTES
+BEGIN KERNEL REPLAY
+replaying Coupling
+replaying Marginal
+replaying Regression
+replaying Stationarity
+replaying Softmax
+replaying Partial
+replaying Infimum
+replaying Sample
+replaying Probability
+replaying Coercive
+replaying Midpoint
+replaying Unique
+replaying Weights
+replaying Retain
+replaying Slacks
+replaying Refine
+replaying Assemble
+replaying Partitions
+replaying Hierarchy
+replaying Break
+replaying Escape
+replaying Boundary
+replaying Interpolation
+replaying Derivative
+replaying Cells
+replaying Preimage
+replaying Completion
+replaying Prices
+END KERNEL REPLAY
+PASS 28 modules and 103 named standard-only reports.
+END LEAN
+PASS 28 modules and 103 named standard-only reports.
+Checked 14 route summaries and 28 kernel replay lines.
+Rejected forbidden dependency, renamed, missing and duplicated reports.
+Digest inventory matches evidence/sources.sha256 38
+Fresh Lean and exact checks passed.

@@ -1,0 +1,44 @@
+SLURM 9550131 x1000c2s3b0n0 Mon Dec 21 09:23:26 UTC 2026
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Python 3.12.11
+tex.tar.xz: OK
+pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)
+kpathsea version 6.4.2
+Copyright 2026 Han The Thanh (pdfTeX) et al.
+There is NO warranty.  Redistribution of this software is
+covered by the terms of both the pdfTeX copyright and
+the Lesser GNU General Public License.
+For more information about these matters, see the file
+named COPYING and the pdfTeX source.
+Primary author of pdfTeX: Han The Thanh (pdfTeX) et al.
+Compiled with libpng 1.6.55; using libpng 1.6.55
+Compiled with zlib 1.3.2; using zlib 1.3.2
+Compiled with xpdf version 4.06
+/tmp/multilogtex.mxNISh1l/texmf-dist/tex/latex/lm/lmodern.sty
+Need newtxtext.sty
+/tmp/multilogtex.mxNISh1l/texmf-dist/tex/latex/amscls/amsthm.sty
+/tmp/multilogtex.mxNISh1l/texmf-dist/tex/latex/amsmath/amsmath.sty
+/tmp/multilogtex.mxNISh1l/texmf-dist/tex/latex/natbib/natbib.sty
+Need mathtools.sty
+Need microtype.sty
+/tmp/multilogtex.mxNISh1l/texmf-dist/tex/latex/bookmark/bookmark.sty
+/tmp/multilogtex.mxNISh1l/texmf-dist/tex/latex/geometry/geometry.sty
+Compiler snapshot ready on x1000c2s3b0n0
+LeanSearchClient 20 aafb1de9355ae6dbb07893689b108264486c5226b3cb0828c7f709255b3590c4
+Qq 70 ea7423b357570d1976a78252f6c93dd25d2bec96b7f4b130399e92c1990ae105
+aesop 660 5b4b7488aef788bac99912c3cb9ed2cce25149b6581a0edc306325e9de3fe882
+batteries 960 31da611de4ed7fbfa3845a33f06bd4d3446f9038fa982fdb3f8a30322ed16ac1
+importGraph 50 8eb939e4e7317befcc787a23eba9785ec9355d28ef59376013a65b3facca554c
+mathlib 41570 1bcd44b65a3d318c7fd05bd49afa05d51eacc7e6dc6a3aeb5ab0f05179a3e4a3
+plausible 65 730740da312c9231e47bbfcbb47b959c5c1edd1c389a37f2cfe6d6d511de58e5
+proofwidgets 65 83c61c8048fb4964daacce2582c9f9e07644b5e3e04eada098bce90cd773ca54
+toolchain 12440 65548dbd9051c00881b93874f3eab2548d72a303f2e67704e80645291e83fd76
+Mirror checked
+9550131.56
+84bc3e7cd6efa5bfecd1e7c37571fed9428fb2b3e16da0ddf62f2163573486d0  /N/u/joshnunl/BigRed200/.elan/toolchains/leanprover--lean4---v4.33.1/bin/leanchecker
+84bc3e7cd6efa5bfecd1e7c37571fed9428fb2b3e16da0ddf62f2163573486d0  /tmp/multilog.UOqNWcXk/toolchain/bin/leanchecker
+replaying Boundary
+
+real	0m3.415s
+user	0m1.113s
+sys	0m2.300s
