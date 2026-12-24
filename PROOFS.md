@@ -40,7 +40,16 @@ Section and theorem numbers are those of *Partial separation in multinomial regr
 
 ## Section 6, symmetric classes
 
-Corollary 10, the formulas for mixtures and for the null problem, $c(0)=5/12$ for three classes and the growth of $c(t)$ with the number of classes are not in Lean yet. The same holds for the bounds in the example of a rare third class in Section 1.
+* **The assumption.** `Exchangeable ρ o B` says that the marks apart from the optional intercept are the vector $T\in E$ in orthonormal coordinates, given by the matrix `B`, and that the law of $(T,l)$ does not change when all classes are permuted. `B = 0` is the case without paid marks. `curve ρ B` is $f$, `value ρ B t b` the expression whose minimum over $b$ it is, `shrink b` is $q=1/\sqrt{1+b^2}$, and `nullCurve l` is $c$.
+* **Corollary 10.** `symmetric_classes` in [Symmetric](lean/Symmetric.lean) has all parts. The reduction to scalars is in [Exchange](lean/Exchange.lean), [Turn](lean/Turn.lean) and [Scalar](lean/Scalar.lean), the inverse formula and the thresholds in [Shape](lean/Shape.lean), and the best margins with the limits of nearly optimal fits in [Dilate](lean/Dilate.lean) and [Maximal](lean/Maximal.lean). [Near](lean/Near.lean) treats the distance to a cone. For orthonormal coefficients, [Spread](lean/Spread.lean) finds the frame with bounded entries at vertices of a polytope, and [Columns](lean/Columns.lean) appends it. The limits are stated for all fits whose margins tend to $t$ at costs that tend to $k-1$.
+* **Labels without signal.** [Null](lean/Null.lean) has the formula for $(k-1)c(t)$ with one real variable and the case of two classes, [Three](lean/Three.lean) has $c(0)=5/12$, and [Growth](lean/Growth.lean) has $c(t)\sim2\log k/k$ for every fixed $t$, from the bounds in [Crowd](lean/Crowd.lean). `three_labels` in [Teacher](lean/Teacher.lean) says that both thresholds are $5/12$ for three equally likely labels independent of the features, with or without an intercept.
+* **Mixtures.** `blend_curve` in [Simplex](lean/Simplex.lean) is the formula for $f$ with $c(t-\mu x)/(1-x^2)$. `symmetric_error` in [Mistake](lean/Mistake.lean) gives the limit of the test error for every law with symmetric classes, and `blend_error` its value $1-\mathbb E\,\Phi(N_0+\mu x)^{k-1}$ for the mixture. A tie counts as an error, and has probability zero in the limit.
+* **Teachers.** `teacher_law` in [Teacher](lean/Teacher.lean) is the conditional law of the label, and `teacher_exchangeable` proves the assumption of Corollary 10.
+
+## Sections 1 and 2, the examples
+
+* **A rare third class.** [Rare](lean/Rare.lean). `splits_shift` bounds the threshold of one label against the others for any model with an intercept, and `full_late` the last threshold from below when the marks are constant. `rare_class` has both bounds for the law in the paper, `rare_early` the limit zero of the first threshold as $\epsilon\downarrow0$, and `rare_apart` the difference of the two transitions for small $\epsilon$.
+* **The number of splits.** `finest_changes` in [Changes](lean/Changes.lean): as the ratio grows, the finest separable partition only gets finer and takes at most $k$ values.
 
 ## The modules of v1.0.0
 

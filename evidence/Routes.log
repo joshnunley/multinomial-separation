@@ -190,4 +190,46 @@ MNL.likelihood_groups reaches 1216 project constants including itself
     MNL.likelihood_groups -> MNL.probs_close -> MNL.leak_dist
     NO ROUTE to MNL.likelihood
     NO ROUTE to MNL.diverge
+MNL.symmetric_classes reaches 1117 project constants including itself
+    MNL.symmetric_classes -> MNL.curve_onto -> MNL.curve_inverse
+    MNL.symmetric_classes -> MNL.curve_onto -> MNL.curve_inverse -> MNL.Exchangeable.scalar
+    MNL.symmetric_classes -> MNL.curve_att -> MNL.scalar_passes
+    MNL.symmetric_classes -> MNL.weakThr_curve
+    MNL.symmetric_classes -> MNL.symmetric_fits -> MNL.margin_fits
+    MNL.symmetric_classes -> MNL.curve_unique -> MNL.unique_pair -> MNL.same -> MNL.couple
+    MNL.symmetric_classes -> MNL.frame_margin -> MNL.exact_frames
+    MNL.symmetric_classes -> MNL.frame_margin -> MNL.exact_frames -> MNL.spread_prob -> MNL.spread_columns
+    NO ROUTE to MNL.class_partition
+    NO ROUTE to MNL.likelihood
+MNL.nullCurve_three reaches 106 project constants including itself
+    MNL.nullCurve_three -> MNL.near_three -> MNL.near_level
+    MNL.nullCurve_three -> MNL.flankA
+    MNL.nullCurve_three -> MNL.apexPart
+    NO ROUTE to MNL.symmetric_classes
+MNL.nullCurve_growth reaches 83 project constants including itself
+    MNL.nullCurve_growth -> MNL.crowd_mean -> MNL.crowd_lower
+    MNL.nullCurve_growth -> MNL.crowd_mean -> MNL.crowd_upper
+    MNL.nullCurve_growth -> MNL.crowd_mean -> MNL.crowd_upper -> MNL.near_level
+    NO ROUTE to MNL.symmetric_classes
+MNL.three_labels reaches 610 project constants including itself
+    MNL.three_labels -> MNL.nullCurve_three
+    MNL.three_labels -> MNL.quiet_thresholds -> MNL.weakThr_curve
+    MNL.three_labels -> MNL.quiet_thresholds -> MNL.allThr_curve
+    NO ROUTE to MNL.rare_class
+MNL.blend_curve reaches 278 project constants including itself
+    MNL.blend_curve -> MNL.blend_value -> MNL.blend_meanDist -> MNL.near_shift
+    MNL.blend_curve -> MNL.blend_value -> MNL.blend_meanDist -> MNL.pair_scale
+    MNL.blend_curve -> MNL.curve_att
+    NO ROUTE to MNL.symmetric_classes
+MNL.symmetric_error reaches 753 project constants including itself
+    MNL.symmetric_error -> MNL.symmetric_fits
+    MNL.symmetric_error -> MNL.limitError_near -> MNL.limitError_tendsto
+    MNL.symmetric_error -> MNL.spot_ties
+    NO ROUTE to MNL.exact_frames
+MNL.rare_apart reaches 390 project constants including itself
+    MNL.rare_apart -> MNL.rare_class
+    MNL.rare_apart -> MNL.rare_class -> MNL.full_late
+    MNL.rare_apart -> MNL.rare_class -> MNL.split_at_shift -> MNL.splits_shift
+    MNL.rare_apart -> MNL.rare_early -> MNL.tail_far
+    NO ROUTE to MNL.symmetric_classes
 Proof dependency routes passed.

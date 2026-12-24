@@ -16,7 +16,7 @@ Use Python 3.10 or newer, Git, and Lean with Lake from elan. [lean-toolchain](le
 3. It checks the compiler commit and the revisions of the nine dependencies.
 4. It compiles all modules, copied ones included, into a new temporary directory. Warnings are errors. A module may print only axiom reports, and these may name only `propext`, `Classical.choice` and `Quot.sound`.
 5. [checks/Statements.lean](checks/Statements.lean) displays the main definitions and statements with their axioms. [checks/Routes.lean](checks/Routes.lean) follows references between theorems and checks that some are present and others absent. [checks/Inspect.lean](checks/Inspect.lean) visits every constant of every module, follows all references through mathlib and lists the axioms it reaches. The outputs must equal the stored ones in [evidence](evidence).
-6. It changes eight statements, one at a time, and checks that Lean rejects each changed file.
+6. It changes twelve statements, one at a time, and checks that Lean rejects each changed file.
 7. It replays each module of this paper with `leanchecker`, which sends the compiled declarations through the Lean kernel again. The copied modules are not replayed here. Their own repositories do that or describe their checks.
 
 `python3 verify.py records` does step 2 and checks the stored outputs, without Lean. `python3 verify.py tests` runs the examples only.

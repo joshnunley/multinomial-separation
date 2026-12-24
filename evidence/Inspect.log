@@ -138,21 +138,39 @@ MODULE Likely 18
 MODULE Variation 22
 MODULE Equate 28
 MODULE Balance 32
+MODULE Near 34
+MODULE Exchange 33
+MODULE Turn 23
+MODULE Scalar 39
+MODULE Shape 49
+MODULE Null 25
+MODULE Three 31
+MODULE Blend 20
 MODULE Break 4
 MODULE Escape 7
 MODULE Marginal 3
 MODULE Boundary 2
 MODULE Cells 6
+MODULE Changes 3
+MODULE Dilate 17
+MODULE Maximal 30
+MODULE Spread 9
+MODULE Columns 24
 MODULE Interpolation 12
 MODULE Preimage 7
 MODULE Completion 3
 MODULE Converse 19
+MODULE Rare 32
+MODULE Crowd 11
 MODULE Derivative 24
 MODULE Sampled 46
 MODULE Likelihood 15
 MODULE Grouped 15
+MODULE Growth 26
 MODULE Partitions 29
 MODULE Hierarchy 3
+MODULE Simplex 27
+MODULE Mistake 33
 MODULE Mixture 21
 MODULE Prices 28
 MODULE Sample 11
@@ -162,6 +180,8 @@ MODULE Weights 26
 MODULE Retain 25
 MODULE Shares 28
 MODULE Stationarity 4
+MODULE Symmetric 1
+MODULE Teacher 20
 MODULE All 0
 AXIOMS Classical.choice Quot.sound propext
-PASS 165 modules, 3759 constants, 2944 theorems, 73261 constants reached
+PASS 185 modules, 4246 constants, 3381 theorems, 73963 constants reached

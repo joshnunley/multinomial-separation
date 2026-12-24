@@ -169,7 +169,23 @@ def tests : List (Name × List Name × List Name) :=
      `MNL.group_below,
      `MNL.Best.lift,
      `MNL.Best.tested,
-     `MNL.leak_dist], [`MNL.likelihood, `MNL.diverge])]
+     `MNL.leak_dist], [`MNL.likelihood, `MNL.diverge]),
+   -- symmetric classes and the examples
+   (`MNL.symmetric_classes,
+    [`MNL.curve_inverse,
+     `MNL.Exchangeable.scalar,
+     `MNL.scalar_passes,
+     `MNL.weakThr_curve,
+     `MNL.margin_fits,
+     `MNL.couple,
+     `MNL.exact_frames,
+     `MNL.spread_columns], [`MNL.class_partition, `MNL.likelihood]),
+   (`MNL.nullCurve_three, [`MNL.near_level, `MNL.flankA, `MNL.apexPart], [`MNL.symmetric_classes]),
+   (`MNL.nullCurve_growth, [`MNL.crowd_lower, `MNL.crowd_upper, `MNL.near_level], [`MNL.symmetric_classes]),
+   (`MNL.three_labels, [`MNL.nullCurve_three, `MNL.weakThr_curve, `MNL.allThr_curve], [`MNL.rare_class]),
+   (`MNL.blend_curve, [`MNL.near_shift, `MNL.pair_scale, `MNL.curve_att], [`MNL.symmetric_classes]),
+   (`MNL.symmetric_error, [`MNL.symmetric_fits, `MNL.limitError_tendsto, `MNL.spot_ties], [`MNL.exact_frames]),
+   (`MNL.rare_apart, [`MNL.rare_class, `MNL.full_late, `MNL.splits_shift, `MNL.tail_far], [`MNL.symmetric_classes])]
 
 set_option maxHeartbeats 2000000 in
 run_cmd do

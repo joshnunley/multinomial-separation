@@ -8,7 +8,7 @@ A multinomial model can lose its finite maximum likelihood estimate while two cl
 
 ## What is proved
 
-Theorems 1 to 4 and 9, Corollary 5 and Lemmas 6 to 8 of the paper are proved in Lean, without unproved hypotheses.
+All numbered results of the paper, Theorems 1 to 4 and 9, Corollaries 5 and 10 and Lemmas 6 to 8, are proved in Lean, without unproved hypotheses. So are the formulas, constants and examples in the text around them that the table lists.
 
 | Claim in the paper | Lean |
 |---|---|
@@ -23,8 +23,12 @@ Theorems 1 to 4 and 9, Corollary 5 and Lemmas 6 to 8 of the paper are proved in 
 | Lemma 8, extending a conditional split | `refine_split` |
 | Theorem 9, the limiting maximum likelihood equations, their unique solution exactly below the first split, and divergence from the first split on | `likelihood` |
 | The full likelihood beyond the first split: limit of the least loss, laws of the groups, limit of the fitted probabilities | `likelihood_groups` |
-
-Not proved here yet: Corollary 10 on symmetric classes, the formulas and numerical constants after it, and the example of a rare third class.
+| Corollary 10, symmetric classes: thresholds, best margin, orthonormal coefficients, limiting laws | `symmetric_classes` |
+| Labels without signal: the one-dimensional formula, two classes, `c(0) = 5/12` for three classes, growth like `2 log k / k` | `nullCurve_formula`, `nullCurve_two`, `nullCurve_three`, `nullCurve_growth` |
+| Mixtures at the vertices of a simplex: the curve and the limiting test error | `blend_curve`, `symmetric_error`, `blend_error` |
+| The symmetric multinomial teacher satisfies the assumptions of Corollary 10 | `teacher_law`, `teacher_exchangeable` |
+| A rare third class: bounds on both transitions, which differ when the class is rare enough | `rare_class`, `rare_early`, `rare_apart` |
+| The finest separable partition changes at most `k - 1` times | `finest_changes` |
 
 No file contains `sorry`, an added axiom or `native_decide`.
 
@@ -43,10 +47,10 @@ This compiles every module in a new directory with warnings as errors, follows e
 
 ## Folders
 
-* [lean](lean) holds the modules of this paper. [Classes.lean](lean/Classes.lean), [Joint.lean](lean/Joint.lean) and [Likelihood.lean](lean/Likelihood.lean) contain the main theorems and are good places to start.
+* [lean](lean) holds the modules of this paper. [Classes.lean](lean/Classes.lean), [Joint.lean](lean/Joint.lean), [Likelihood.lean](lean/Likelihood.lean) and [Symmetric.lean](lean/Symmetric.lean) contain the main theorems and are good places to start.
 * [lean/Access](lean/Access) and [lean/Bands](lean/Bands) are copies of modules from [projection-access](https://github.com/joshnunley/projection-access) and [empty-bands](https://github.com/joshnunley/empty-bands). Only their import lines differ. [checks/copies.py](checks/copies.py) has the commits and compares the copies with them.
 * [v1.0.0](https://github.com/joshnunley/multinomial-separation/tree/v1.0.0) is the companion cited by version 1 of the paper. Its 28 modules are unchanged here.
 
 ## Who wrote this
 
-Joshua Nunley directed this work. OpenAI Codex (GPT-6) contributed extensively to the mathematics and the writing of the paper, and wrote the 28 modules of v1.0.0. Claude (Anthropic) formalized the results for random samples and their limits in Lean (77 of the 105 modules in `lean/`, not counting the file that imports them all), working from the written proofs by Codex. The two source repositories state who wrote the copied modules. No human has independently reviewed the Lean files.
+Joshua Nunley directed this work. OpenAI Codex (GPT-6) contributed extensively to the mathematics and the writing of the paper, and wrote the 28 modules of v1.0.0. Claude (Anthropic) formalized the results for random samples, their limits and the examples in Lean (97 of the 125 modules in `lean/`, not counting the file that imports them all), working from the written proofs by Codex. The two source repositories state who wrote the copied modules. No human has independently reviewed the Lean files.

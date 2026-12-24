@@ -36,6 +36,10 @@ WRONG = [
     ("Likelihood", "(weakThr ρ ≤ δ → (∀ A L J r, ¬Solves", "(weakThr ρ ≤ δ → (∀ A L J r, Solves"),
     ("Converse", "(h : Solves ρ δ A L J r) : δ < weakThr ρ := by", "(h : Solves ρ δ A L J r) : δ < weakThr ρ / 2 := by"),
     ("Shares", "      2 * K * ((n : ℝ)⁻¹", "      K * ((n : ℝ)⁻¹"),
+    ("Shape", "allThr ρ = curve ρ B 0 := by", "allThr ρ = curve ρ B 1 := by"),
+    ("Three", "nullCurve l 0 = 5 / 12 := by", "nullCurve l 0 = 1 / 2 := by"),
+    ("Growth", "(2 * Real.log (n + 2) / (n + 2))) atTop (𝓝 1) := by", "(Real.log (n + 2) / (n + 2))) atTop (𝓝 1) := by"),
+    ("Rare", "∧ (1 - ε) / 2 ≤ allThr (oneMark (rare ε)) := by", "∧ 1 / 2 ≤ allThr (oneMark (rare ε)) := by"),
 ]
 
 
