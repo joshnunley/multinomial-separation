@@ -1,0 +1,1097 @@
+@[reducible] def MNL.Row : Type → Type → Type :=
+fun η κ => (η → ℝ) × κ
+structure MNL.Model {η κ : Type} [Fintype η] [MeasurableSpace κ] (ρ : MeasureTheory.Measure (MNL.Row η κ))
+  (o : Option η) : Prop
+number of parameters: 6
+fields:
+  MNL.Model.two : MeasureTheory.MemLp (fun b => b.1) 2 ρ
+  MNL.Model.gram : ∀ (v : η → ℝ), v ≠ 0 → 0 < ∫ (b : MNL.Row η κ), (v ⬝ᵥ b.1) ^ 2 ∂ρ
+  MNL.Model.overlap : ∀ (j : κ) (S : Set (η → ℝ)), MeasurableSet S → ρ {b | b.1 ∈ S ∧ b.2 = j} = 0 → ρ {b | b.1 ∈ S} = 0
+  MNL.Model.sign : (∃ c, ∀ᵐ (b : MNL.Row η κ) ∂ρ, c ⬝ᵥ b.1 = 1) ∨
+      ∀ (c : η → ℝ), c ≠ 0 → ¬∀ᵐ (b : MNL.Row η κ) ∂ρ, 0 ≤ c ⬝ᵥ b.1
+  MNL.Model.free : ∀ (i : η), o = some i → ∀ᵐ (b : MNL.Row η κ) ∂ρ, b.1 i = 1
+constructor:
+  MNL.Model.mk {η κ : Type} [Fintype η] [MeasurableSpace κ] {ρ : MeasureTheory.Measure (MNL.Row η κ)} {o : Option η}
+    (two : MeasureTheory.MemLp (fun b => b.1) 2 ρ)
+    (gram : ∀ (v : η → ℝ), v ≠ 0 → 0 < ∫ (b : MNL.Row η κ), (v ⬝ᵥ b.1) ^ 2 ∂ρ)
+    (overlap : ∀ (j : κ) (S : Set (η → ℝ)), MeasurableSet S → ρ {b | b.1 ∈ S ∧ b.2 = j} = 0 → ρ {b | b.1 ∈ S} = 0)
+    (sign :
+      (∃ c, ∀ᵐ (b : MNL.Row η κ) ∂ρ, c ⬝ᵥ b.1 = 1) ∨ ∀ (c : η → ℝ), c ≠ 0 → ¬∀ᵐ (b : MNL.Row η κ) ∂ρ, 0 ≤ c ⬝ᵥ b.1)
+    (free : ∀ (i : η), o = some i → ∀ᵐ (b : MNL.Row η κ) ∂ρ, b.1 i = 1) : MNL.Model ρ o
+def MNL.data : {η κ : Type} →
+  [inst : MeasurableSpace κ] →
+    MeasureTheory.Measure (MNL.Row η κ) →
+      (n d : ℕ) → MeasureTheory.Measure (MNL.Rows η κ n × Matrix (Fin n) (Fin d) ℝ) :=
+fun {η κ} [MeasurableSpace κ] ρ n d => (MeasureTheory.Measure.pi fun x => ρ).prod (Access.Exposure.gmat (Fin n) (Fin d))
+@[reducible] def MNL.Sample : Type → Type → ℕ → ℕ → Type :=
+fun η κ n d => MNL.Rows η κ n × Matrix (Fin n) (Fin d) ℝ
+def MNL.scores : {η κ : Type} →
+  [Fintype η] → {n d : ℕ} → MNL.Sample η κ n d → Matrix (Fin d) κ ℝ → Matrix η κ ℝ → Matrix (Fin n) κ ℝ :=
+fun {η κ} [Fintype η] {n d} x Q L => x.2 * Q + MNL.marks x.1 * L
+def Access.Hull.sqn : {m s : Type} → [Fintype m] → [Fintype s] → Matrix m s ℝ → ℝ :=
+fun {m s} [Fintype m] [Fintype s] A => ∑ i, ∑ j, A i j ^ 2
+def MNL.Flat : {κ : Type} → [Fintype κ] → {ι : Type} → Matrix ι κ ℝ → Prop :=
+fun {κ} [Fintype κ] {ι} M => M.mulVec 1 = 0
+def MNL.cent : (κ : Type) → [Fintype κ] → [DecidableEq κ] → Matrix κ κ ℝ :=
+fun κ [Fintype κ] [DecidableEq κ] => 1 - Matrix.of fun x x_1 => (↑(Fintype.card κ))⁻¹
+def MNL.even : (κ : Type) → ℝ → κ → κ → ℝ :=
+fun κ t x x_1 => t
+def MNL.Keeps : {κ : Type} → (κ → κ → ℝ) → κ → (κ → ℝ) → Prop :=
+fun {κ} m l y => ∀ (j : κ), j ≠ l → m l j ≤ y l - y j
+structure MNL.Holds {η κ : Type} [Fintype η] [Fintype κ] (m : κ → κ → ℝ) {n d : ℕ} (x : MNL.Sample η κ n d)
+  (Q : Matrix (Fin d) κ ℝ) (L : Matrix η κ ℝ) : Prop
+number of parameters: 10
+fields:
+  MNL.Holds.flatQ : MNL.Flat Q
+  MNL.Holds.flatL : MNL.Flat L
+  MNL.Holds.keep : ∀ (i : Fin n), MNL.Keeps m (x.1 i).2 (MNL.scores x Q L i)
+constructor:
+  MNL.Holds.mk {η κ : Type} [Fintype η] [Fintype κ] {m : κ → κ → ℝ} {n d : ℕ} {x : MNL.Sample η κ n d}
+    {Q : Matrix (Fin d) κ ℝ} {L : Matrix η κ ℝ} (flatQ : MNL.Flat Q) (flatL : MNL.Flat L)
+    (keep : ∀ (i : Fin n), MNL.Keeps m (x.1 i).2 (MNL.scores x Q L i)) : MNL.Holds m x Q L
+def MNL.charge : {η κ : Type} →
+  [Fintype η] → [DecidableEq η] → [Fintype κ] → Option η → {d : ℕ} → Matrix (Fin d) κ ℝ → Matrix η κ ℝ → ℝ :=
+fun {η κ} [Fintype η] [DecidableEq η] [Fintype κ] o {d} Q L => Access.Hull.sqn Q + MNL.pen o L
+def MNL.leastCost : {η κ : Type} →
+  [Fintype η] → [DecidableEq η] → [Fintype κ] → Option η → {n d : ℕ} → MNL.Sample η κ n d → ENNReal :=
+fun {η κ} [Fintype η] [DecidableEq η] [Fintype κ] o {n d} x =>
+  ⨅ Q, ⨅ L, ⨅ (_ : MNL.Holds (MNL.even κ 1) x Q L), ENNReal.ofReal (MNL.charge o Q L)
+def MNL.best : {η κ : Type} →
+  [Fintype η] → [DecidableEq η] → [Fintype κ] → Option η → ℝ → {n d : ℕ} → MNL.Sample η κ n d → ENNReal :=
+fun {η κ} [Fintype η] [DecidableEq η] [Fintype κ] o r {n d} x =>
+  ⨆ t, ⨆ (_ : 0 ≤ t ∧ ∃ Q L, MNL.Holds (MNL.even κ t) x Q L ∧ MNL.charge o Q L ≤ r), ENNReal.ofReal t
+def MNL.Tight : {κ : Type} → κ → (κ → ℝ) → Prop :=
+fun {κ} l y => ∃ j, j ≠ l ∧ y l - y j ≤ 1
+def MNL.tightFrac : {η κ : Type} →
+  [Fintype η] → {n d : ℕ} → MNL.Sample η κ n d → Matrix (Fin d) κ ℝ → Matrix η κ ℝ → ℝ :=
+fun {η κ} [Fintype η] {n d} x Q L => (Access.unif n).real {i | MNL.Tight (x.1 i).2 (MNL.scores x Q L i)}
+def MNL.root : {s : Type} → [Fintype s] → [DecidableEq s] → Matrix s s ℝ → Matrix s s ℝ :=
+fun {s} [Fintype s] [DecidableEq s] A => CFC.sqrt A
+def MNL.gauss : {s : Type} → [Fintype s] → [DecidableEq s] → Matrix s s ℝ → MeasureTheory.Measure (s → ℝ) :=
+fun {s} [Fintype s] [DecidableEq s] A =>
+  MeasureTheory.Measure.map (fun z => (MNL.root A).mulVec z) (Access.Exposure.gv s)
+def MNL.base : {B : Type} →
+  [inst : MeasurableSpace B] →
+    (s : Type) → [Fintype s] → MeasureTheory.Measure B → MeasureTheory.Measure ((s → ℝ) × B) :=
+fun {B} [MeasurableSpace B] s [Fintype s] ρ => (Access.Exposure.gv s).prod ρ
+def MNL.seen : {s B : Type} → [Fintype s] → [DecidableEq s] → Matrix s s ℝ → (s → ℝ) × B → (s → ℝ) × B :=
+fun {s B} [Fintype s] [DecidableEq s] A ω => ((MNL.root A).mulVec ω.1, ω.2)
+structure MNL.Fits.{u_1} {s B : Type} [Fintype s] [DecidableEq s] [MeasurableSpace B] (ρ : MeasureTheory.Measure B)
+  (δ : ℝ) (A : Matrix s s ℝ) {Ω : Type u_1} [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) (N : Ω → s → ℝ)
+  (b : Ω → B) (R : Ω → s → ℝ) : Prop
+number of parameters: 14
+fields:
+  MNL.Fits.psd : A.PosSemidef
+  MNL.Fits.mN : Measurable N
+  MNL.Fits.mb : Measurable b
+  MNL.Fits.mR : Measurable R
+  MNL.Fits.law : MeasureTheory.Measure.map (fun ω => (N ω, b ω)) P = (MNL.gauss A).prod ρ
+  MNL.Fits.sq : MeasureTheory.MemLp R 2 P
+  MNL.Fits.budget : ∀ (v : s → ℝ), ∫ (ω : Ω), (v ⬝ᵥ R ω) ^ 2 ∂P ≤ δ * v ⬝ᵥ A.mulVec v
+constructor:
+  MNL.Fits.mk.{u_1} {s B : Type} [Fintype s] [DecidableEq s] [MeasurableSpace B] {ρ : MeasureTheory.Measure B} {δ : ℝ}
+    {A : Matrix s s ℝ} {Ω : Type u_1} [MeasurableSpace Ω] {P : MeasureTheory.Measure Ω} {N : Ω → s → ℝ} {b : Ω → B}
+    {R : Ω → s → ℝ} (psd : A.PosSemidef) (mN : Measurable N) (mb : Measurable b) (mR : Measurable R)
+    (law : MeasureTheory.Measure.map (fun ω => (N ω, b ω)) P = (MNL.gauss A).prod ρ) (sq : MeasureTheory.MemLp R 2 P)
+    (budget : ∀ (v : s → ℝ), ∫ (ω : Ω), (v ⬝ᵥ R ω) ^ 2 ∂P ≤ δ * v ⬝ᵥ A.mulVec v) : MNL.Fits ρ δ A P N b R
+def MNL.Fit : {s B : Type} →
+  [Fintype s] →
+    [DecidableEq s] →
+      [inst : MeasurableSpace B] → MeasureTheory.Measure B → ℝ → Matrix s s ℝ → ((s → ℝ) × B → s → ℝ) → Prop :=
+fun {s B} [Fintype s] [DecidableEq s] [MeasurableSpace B] ρ δ A r =>
+  Measurable r ∧ MNL.Fits ρ δ A (MNL.base s ρ) (fun ω => (MNL.root A).mulVec ω.1) Prod.snd fun ω => r (MNL.seen A ω)
+def MNL.out : {η κ : Type} →
+  [Fintype η] →
+    [Fintype κ] →
+      [DecidableEq κ] → Matrix κ κ ℝ → Matrix η κ ℝ → ((κ → ℝ) × MNL.Row η κ → κ → ℝ) → (κ → ℝ) × MNL.Row η κ → κ → ℝ :=
+fun {η κ} [Fintype η] [Fintype κ] [DecidableEq κ] A L r ω =>
+  (MNL.root A).mulVec ω.1 + L.transpose.mulVec ω.2.1 + r (MNL.seen A ω)
+def MNL.Passes : {η κ : Type} →
+  [Fintype η] →
+    [Fintype κ] →
+      [DecidableEq κ] →
+        [inst : MeasurableSpace κ] →
+          MeasureTheory.Measure (MNL.Row η κ) → ℝ → (κ → κ → ℝ) → Matrix κ κ ℝ → Matrix η κ ℝ → Prop :=
+fun {η κ} [Fintype η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ] ρ δ m A L =>
+  ∃ r,
+    MNL.Fit ρ δ A r ∧
+      ∀ᵐ (ω : (κ → ℝ) × MNL.Row η κ) ∂MNL.base κ ρ,
+        MNL.Keeps m ω.2.2 ((MNL.root A).mulVec ω.1 + L.transpose.mulVec ω.2.1 + r (MNL.seen A ω))
+def MNL.cost : {η κ : Type} →
+  [Fintype η] → [DecidableEq η] → [Fintype κ] → Option η → Matrix κ κ ℝ → Matrix η κ ℝ → ℝ :=
+fun {η κ} [Fintype η] [DecidableEq η] [Fintype κ] o A L => A.trace + MNL.pen o L
+def MNL.price : {κ : Type} → [Fintype κ] → Matrix κ κ ℝ → ℝ → κ → (κ → ℝ) → ℝ :=
+fun {κ} [Fintype κ] P t l s => sInf ((fun y => MNL.quad P (y - s)) '' {y | MNL.Keeps (MNL.even κ t) l y})
+structure MNL.Price {κ : Type} [Fintype κ] (P : Matrix κ κ ℝ) : Prop
+number of parameters: 3
+fields:
+  MNL.Price.psd : P.PosSemidef
+  MNL.Price.flat : MNL.Flat P
+  MNL.Price.pos : ∀ (v : κ → ℝ), ∑ i, v i = 0 → v ≠ 0 → 0 < MNL.quad P v
+  MNL.Price.unit : P.trace = 1
+constructor:
+  MNL.Price.mk {κ : Type} [Fintype κ] {P : Matrix κ κ ℝ} (psd : P.PosSemidef) (flat : MNL.Flat P)
+    (pos : ∀ (v : κ → ℝ), ∑ i, v i = 0 → v ≠ 0 → 0 < MNL.quad P v) (unit : P.trace = 1) : MNL.Price P
+def MNL.Affordable : {η κ : Type} →
+  [Fintype η] →
+    [Fintype κ] →
+      [DecidableEq κ] →
+        [inst : MeasurableSpace κ] → MeasureTheory.Measure (MNL.Row η κ) → ℝ → ℝ → Matrix κ κ ℝ → Matrix η κ ℝ → Prop :=
+fun {η κ} [Fintype η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ] ρ δ t A L =>
+  ∀ (P : Matrix κ κ ℝ),
+    MNL.Price P → ∫ (ω : (κ → ℝ) × MNL.Row η κ), MNL.price P t ω.2.2 (MNL.plain A L ω) ∂MNL.base κ ρ ≤ δ * (P * A).trace
+def MNL.testValue : {η κ : Type} →
+  [Fintype η] →
+    [DecidableEq η] →
+      [Fintype κ] →
+        [DecidableEq κ] →
+          [inst : MeasurableSpace κ] → MeasureTheory.Measure (MNL.Row η κ) → Option η → ℝ → ℝ → ENNReal :=
+fun {η κ} [Fintype η] [DecidableEq η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ] ρ o δ t =>
+  ⨅ A, ⨅ L, ⨅ (_ : A.PosSemidef ∧ MNL.Flat A ∧ MNL.Flat L ∧ MNL.Affordable ρ δ t A L), ENNReal.ofReal (MNL.cost o A L)
+def MNL.trained : {s η κ : Type} →
+  [inst : Fintype s] →
+    [inst_1 : Fintype η] →
+      [inst_2 : Fintype κ] →
+        [DecidableEq κ] →
+          {n : ℕ} → MNL.Rows η κ n → Matrix (Fin n) s ℝ → MeasureTheory.Measure (Fin (MNL.dims s η κ) → ℝ) :=
+fun {s η κ} [Fintype s] [Fintype η] [Fintype κ] [DecidableEq κ] {n} τ Y => Access.rowLaw fun i => MNL.code (Y i, τ i)
+def MNL.witLaw : {η κ : Type} →
+  [inst : Fintype η] →
+    [inst_1 : Fintype κ] →
+      [DecidableEq κ] →
+        [inst_3 : MeasurableSpace κ] →
+          MeasureTheory.Measure (MNL.Row η κ) →
+            Matrix κ κ ℝ →
+              Matrix η κ ℝ → ((κ → ℝ) × MNL.Row η κ → κ → ℝ) → MeasureTheory.Measure (Fin (MNL.dims κ η κ) → ℝ) :=
+fun {η κ} [Fintype η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ] ρ A L r =>
+  MeasureTheory.Measure.map (fun ω => MNL.code (MNL.out A L r ω, ω.2)) (MNL.base κ ρ)
+def MNL.fresh : {η κ : Type} →
+  [inst : Fintype η] →
+    [inst_1 : Fintype κ] →
+      [DecidableEq κ] →
+        [inst_3 : MeasurableSpace κ] →
+          MeasureTheory.Measure (MNL.Row η κ) →
+            {d : ℕ} → Matrix (Fin d) κ ℝ → Matrix η κ ℝ → MeasureTheory.Measure (Fin (MNL.dims κ η κ) → ℝ) :=
+fun {η κ} [Fintype η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ] ρ {d} Q L =>
+  MeasureTheory.Measure.map (fun ω => MNL.code (Q.transpose.mulVec ω.1 + L.transpose.mulVec ω.2.1, ω.2))
+    ((Access.Exposure.gv (Fin d)).prod ρ)
+def MNL.freshLimit : {η κ : Type} →
+  [inst : Fintype η] →
+    [inst_1 : Fintype κ] →
+      [DecidableEq κ] →
+        [inst_3 : MeasurableSpace κ] →
+          MeasureTheory.Measure (MNL.Row η κ) →
+            Matrix κ κ ℝ → Matrix η κ ℝ → MeasureTheory.Measure (Fin (MNL.dims κ η κ) → ℝ) :=
+fun {η κ} [Fintype η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ] ρ A L =>
+  MeasureTheory.Measure.map (fun ω => MNL.code ((MNL.root A).mulVec ω.1 + L.transpose.mulVec ω.2.1, ω.2)) (MNL.base κ ρ)
+def MNL.diff : {κ : Type} → [DecidableEq κ] → κ → κ → κ → ℝ :=
+fun {κ} [DecidableEq κ] i j => Pi.single i 1 - Pi.single j 1
+structure MNL.Weak {η κ : Type} [Fintype η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ]
+  (ρ : MeasureTheory.Measure (MNL.Row η κ)) (δ : ℝ) (A : Matrix κ κ ℝ) (L : Matrix η κ ℝ) : Prop
+number of parameters: 10
+fields:
+  MNL.Weak.flatA : MNL.Flat A
+  MNL.Weak.flatL : MNL.Flat L
+  MNL.Weak.pass : MNL.Passes ρ δ (MNL.even κ 0) A L
+  MNL.Weak.unit : A.trace + Access.Hull.sqn L = 1
+constructor:
+  MNL.Weak.mk {η κ : Type} [Fintype η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ]
+    {ρ : MeasureTheory.Measure (MNL.Row η κ)} {δ : ℝ} {A : Matrix κ κ ℝ} {L : Matrix η κ ℝ} (flatA : MNL.Flat A)
+    (flatL : MNL.Flat L) (pass : MNL.Passes ρ δ (MNL.even κ 0) A L) (unit : A.trace + Access.Hull.sqn L = 1) :
+    MNL.Weak ρ δ A L
+def MNL.pairThr : {η κ : Type} →
+  [Fintype η] →
+    [Fintype κ] → [DecidableEq κ] → [inst : MeasurableSpace κ] → MeasureTheory.Measure (MNL.Row η κ) → κ → κ → ℝ :=
+fun {η κ} [Fintype η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ] ρ i j =>
+  sInf {δ | 0 < δ ∧ ∃ A L, MNL.Weak ρ δ A L ∧ 0 < MNL.diff i j ⬝ᵥ A.mulVec (MNL.diff i j)}
+def MNL.weakThr : {η κ : Type} →
+  [Fintype η] → [Fintype κ] → [DecidableEq κ] → [inst : MeasurableSpace κ] → MeasureTheory.Measure (MNL.Row η κ) → ℝ :=
+fun {η κ} [Fintype η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ] ρ => sInf {δ | 0 < δ ∧ ∃ A L, MNL.Weak ρ δ A L}
+def MNL.allThr : {η κ : Type} →
+  [Fintype η] → [Fintype κ] → [DecidableEq κ] → [inst : MeasurableSpace κ] → MeasureTheory.Measure (MNL.Row η κ) → ℝ :=
+fun {η κ} [Fintype η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ] ρ =>
+  sInf {δ | 0 < δ ∧ ∃ A L, MNL.Flat A ∧ MNL.Flat L ∧ MNL.Passes ρ δ (MNL.even κ 1) A L}
+def MNL.Block : {κ : Type} → Setoid κ → Type :=
+fun {κ} π => Quotient π
+def MNL.cls : {κ : Type} → (π : Setoid κ) → κ → MNL.Block π :=
+fun {κ} π i => ⟦i⟧
+def MNL.splitThr : {η κ : Type} →
+  [Fintype η] → [Fintype κ] → [inst : MeasurableSpace κ] → MeasureTheory.Measure (MNL.Row η κ) → Setoid κ → ℝ :=
+fun {η κ} [Fintype η] [Fintype κ] [MeasurableSpace κ] ρ π => MNL.allThr (MNL.merge (MNL.cls π) ρ)
+def MNL.mass : {η κ G : Type} → [inst : MeasurableSpace κ] → MeasureTheory.Measure (MNL.Row η κ) → (G → κ) → ℝ :=
+fun {η κ G} [MeasurableSpace κ] ρ f => ρ.real (MNL.within f)
+def MNL.part : {η κ G : Type} →
+  [Nonempty G] →
+    [inst : MeasurableSpace κ] →
+      [inst_1 : MeasurableSpace G] →
+        MeasureTheory.Measure (MNL.Row η κ) → (G → κ) → MeasureTheory.Measure (MNL.Row η G) :=
+fun {η κ G} [Nonempty G] [MeasurableSpace κ] [MeasurableSpace G] ρ f =>
+  MeasureTheory.Measure.map (MNL.rename (Function.invFun f)) ρ[|MNL.within f]
+def MNL.refined : {κ G : Type} →
+  [DecidableEq κ] → [Fintype G] → [Nonempty G] → Setoid κ → (G → κ) → Setoid G → Setoid κ :=
+fun {κ G} [DecidableEq κ] [Fintype G] [Nonempty G] π f θ =>
+  π ⊓ Setoid.ker fun j => if j ∈ Set.range f then some (MNL.cls θ (Function.invFun f j)) else none
+def MNL.regroup : {η κ : Type} → {n d : ℕ} → (π : Setoid κ) → MNL.Sample η κ n d → MNL.Sample η (MNL.Block π) n d :=
+fun {η κ} {n d} π x => (fun r => MNL.rename (MNL.cls π) (x.1 r), x.2)
+def MNL.Separable : {η κ : Type} → [Fintype η] → {n d : ℕ} → MNL.Sample η κ n d → Prop :=
+fun {η κ} [Fintype η] {n d} x =>
+  ∃ Q L, ∀ (r : Fin n) (j : κ), j ≠ (x.1 r).2 → MNL.scores x Q L r j < MNL.scores x Q L r (x.1 r).2
+def MNL.loss.{u_1} : {I : Type u_1} → [Fintype I] → (I → ℝ) → I → ℝ :=
+fun {I} [Fintype I] y l => Real.log (MNL.normal y l Finset.univ)
+def MNL.normal.{u_1} : {I : Type u_1} → (I → ℝ) → I → Finset I → ℝ :=
+fun {I} y l s => ∑ i ∈ s, Real.exp (y i - y l)
+def MNL.fullLoss : {η κ : Type} →
+  [Fintype η] → [Fintype κ] → {n d : ℕ} → MNL.Sample η κ n d → Matrix (Fin d) κ ℝ → Matrix η κ ℝ → ℝ :=
+fun {η κ} [Fintype η] [Fintype κ] {n d} x Q L => ∑ r, MNL.loss (MNL.scores x Q L r) (x.1 r).2
+def MNL.predictor : {s η κ : Type} →
+  [Fintype η] → {n d : ℕ} → MNL.Sample η κ n d → Matrix (Fin d) s ℝ → Matrix η s ℝ → Matrix (Fin n) s ℝ :=
+fun {s η κ} [Fintype η] {n d} x Q L => x.2 * Q + MNL.marks x.1 * L
+def MNL.groupLoss : {η κ G : Type} →
+  [Fintype η] →
+    [DecidableEq κ] →
+      [Fintype G] → [Nonempty G] → {n d : ℕ} → (G → κ) → MNL.Sample η κ n d → Matrix (Fin d) G ℝ → Matrix η G ℝ → ℝ :=
+fun {η κ G} [Fintype η] [DecidableEq κ] [Fintype G] [Nonempty G] {n d} f x Q L =>
+  ∑ r with (x.1 r).2 ∈ Set.range f, MNL.loss (MNL.predictor x Q L r) (Function.invFun f (x.1 r).2)
+def MNL.Estimate : {η κ G : Type} →
+  [Fintype η] →
+    [DecidableEq κ] →
+      [Fintype G] →
+        [Nonempty G] → {n d : ℕ} → (G → κ) → MNL.Sample η κ n d → Matrix (Fin d) G ℝ × Matrix η G ℝ → Prop :=
+fun {η κ G} [Fintype η] [DecidableEq κ] [Fintype G] [Nonempty G] {n d} f x c =>
+  (MNL.Flat c.1 ∧ MNL.Flat c.2) ∧
+    ∀ (Q : Matrix (Fin d) G ℝ) (L : Matrix η G ℝ), MNL.groupLoss f x c.1 c.2 ≤ MNL.groupLoss f x Q L
+def MNL.Weakly : {η κ : Type} →
+  [Fintype η] → {n d : ℕ} → MNL.Sample η κ n d → Matrix (Fin d) κ ℝ → Matrix η κ ℝ → Prop :=
+fun {η κ} [Fintype η] {n d} x Q L => ∀ (r : Fin n) (j : κ), MNL.scores x Q L r j ≤ MNL.scores x Q L r (x.1 r).2
+structure MNL.Split {η κ : Type} [Fintype η] [Fintype κ] [DecidableEq κ] [TopologicalSpace κ] [DiscreteTopology κ]
+  [MeasurableSpace κ] [BorelSpace κ] {n d : ℕ} (π : Setoid κ) (x : MNL.Sample η κ n d) : Prop
+number of parameters: 13
+fields:
+  MNL.Split.ties : ∀ (Q : Matrix (Fin d) κ ℝ) (L : Matrix η κ ℝ),
+      MNL.Weakly x Q L → ∀ (i j : κ), π i j → (∀ (a : Fin d), Q a i = Q a j) ∧ ∀ (a : η), L a i = L a j
+  MNL.Split.beats : ∃ Q L,
+      MNL.Flat Q ∧
+        MNL.Flat L ∧
+          MNL.Weakly x Q L ∧ ∀ (r : Fin n) (j : κ), ¬π j (x.1 r).2 → MNL.scores x Q L r j < MNL.scores x Q L r (x.1 r).2
+  MNL.Split.estimates : ∀ (g : MNL.Block π), ∃! c, MNL.Estimate (MNL.into π g) x c
+  MNL.Split.infimum : ∀ (c : (g : MNL.Block π) → Matrix (Fin d) (MNL.Mem π g) ℝ × Matrix η (MNL.Mem π g) ℝ),
+      (∀ (g : MNL.Block π), MNL.Estimate (MNL.into π g) x (c g)) →
+        IsGLB (Set.range fun q => MNL.fullLoss x q.1 q.2) (∑ g, MNL.groupLoss (MNL.into π g) x (c g).1 (c g).2) ∧
+          ∀ (g : MNL.Block π), Subsingleton (MNL.Mem π g) → MNL.groupLoss (MNL.into π g) x (c g).1 (c g).2 = 0
+  MNL.Split.attained : (∃ Q L,
+        ∀ (Q' : Matrix (Fin d) κ ℝ) (L' : Matrix η κ ℝ), MNL.fullLoss x Q L ≤ MNL.fullLoss x Q' L') ↔
+      ∀ (i j : κ), π i j
+constructor:
+  MNL.Split.mk {η κ : Type} [Fintype η] [Fintype κ] [DecidableEq κ] [TopologicalSpace κ] [DiscreteTopology κ]
+    [MeasurableSpace κ] [BorelSpace κ] {n d : ℕ} {π : Setoid κ} {x : MNL.Sample η κ n d}
+    (ties :
+      ∀ (Q : Matrix (Fin d) κ ℝ) (L : Matrix η κ ℝ),
+        MNL.Weakly x Q L → ∀ (i j : κ), π i j → (∀ (a : Fin d), Q a i = Q a j) ∧ ∀ (a : η), L a i = L a j)
+    (beats :
+      ∃ Q L,
+        MNL.Flat Q ∧
+          MNL.Flat L ∧
+            MNL.Weakly x Q L ∧
+              ∀ (r : Fin n) (j : κ), ¬π j (x.1 r).2 → MNL.scores x Q L r j < MNL.scores x Q L r (x.1 r).2)
+    (estimates : ∀ (g : MNL.Block π), ∃! c, MNL.Estimate (MNL.into π g) x c)
+    (infimum :
+      ∀ (c : (g : MNL.Block π) → Matrix (Fin d) (MNL.Mem π g) ℝ × Matrix η (MNL.Mem π g) ℝ),
+        (∀ (g : MNL.Block π), MNL.Estimate (MNL.into π g) x (c g)) →
+          IsGLB (Set.range fun q => MNL.fullLoss x q.1 q.2) (∑ g, MNL.groupLoss (MNL.into π g) x (c g).1 (c g).2) ∧
+            ∀ (g : MNL.Block π), Subsingleton (MNL.Mem π g) → MNL.groupLoss (MNL.into π g) x (c g).1 (c g).2 = 0)
+    (attained :
+      (∃ Q L, ∀ (Q' : Matrix (Fin d) κ ℝ) (L' : Matrix η κ ℝ), MNL.fullLoss x Q L ≤ MNL.fullLoss x Q' L') ↔
+        ∀ (i j : κ), π i j) :
+    MNL.Split π x
+def MNL.avgLoss : {η κ : Type} →
+  [Fintype η] → [Fintype κ] → {n d : ℕ} → MNL.Sample η κ n d → Matrix (Fin d) κ ℝ → Matrix η κ ℝ → ℝ :=
+fun {η κ} [Fintype η] [Fintype κ] {n d} x Q L => (↑n)⁻¹ * ∑ i, MNL.loss (MNL.scores x Q L i) (x.1 i).2
+def MNL.minLoss : {η κ : Type} → [Fintype η] → [Fintype κ] → {n d : ℕ} → MNL.Sample η κ n d → ℝ :=
+fun {η κ} [Fintype η] [Fintype κ] {n d} x => sInf (Set.range fun q => MNL.avgLoss x q.1 q.2)
+def MNL.soft : {κ : Type} → [Fintype κ] → (κ → ℝ) → κ → ℝ :=
+fun {κ} [Fintype κ] y i => Real.exp (y i) / ∑ j, Real.exp (y j)
+def MNL.grad : {κ : Type} → [Fintype κ] → [DecidableEq κ] → κ → (κ → ℝ) → κ → ℝ :=
+fun {κ} [Fintype κ] [DecidableEq κ] l y i => MNL.soft y i - if i = l then 1 else 0
+def MNL.Prox : {κ : Type} → [Fintype κ] → Matrix κ κ ℝ → κ → (κ → ℝ) → (κ → ℝ) → Prop :=
+fun {κ} [Fintype κ] J l y x =>
+  1 ⬝ᵥ x = 0 ∧ ∀ (x' : κ → ℝ), 1 ⬝ᵥ x' = 0 → x' ≠ x → MNL.priced J l y x < MNL.priced J l y x'
+structure MNL.Solves {η κ : Type} [Fintype η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ]
+  (ρ : MeasureTheory.Measure (MNL.Row η κ)) (δ : ℝ) (A : Matrix κ κ ℝ) (L : Matrix η κ ℝ) (J : Matrix κ κ ℝ)
+  (r : (κ → ℝ) × MNL.Row η κ → κ → ℝ) : Prop
+number of parameters: 12
+fields:
+  MNL.Solves.psdA : A.PosSemidef
+  MNL.Solves.flatA : MNL.Flat A
+  MNL.Solves.firmA : MNL.Firm A
+  MNL.Solves.flatL : MNL.Flat L
+  MNL.Solves.psdJ : J.PosSemidef
+  MNL.Solves.flatJ : MNL.Flat J
+  MNL.Solves.firmJ : MNL.Firm J
+  MNL.Solves.meas : Measurable r
+  MNL.Solves.two : MeasureTheory.MemLp (fun ω => r (MNL.seen A ω)) 2 (MNL.base κ ρ)
+  MNL.Solves.prox : ∀ᵐ (ω : (κ → ℝ) × MNL.Row η κ) ∂MNL.base κ ρ,
+      MNL.Prox J ω.2.2 ((MNL.root A).mulVec ω.1 + L.transpose.mulVec ω.2.1) (r (MNL.seen A ω))
+  MNL.Solves.gram : (MNL.mom (MNL.base κ ρ) (fun ω => r (MNL.seen A ω)) fun ω => r (MNL.seen A ω)) = δ • A
+  MNL.Solves.noise : (MNL.mom (MNL.base κ ρ) (fun ω => r (MNL.seen A ω)) fun ω => (MNL.root A).mulVec ω.1) = -(δ • A)
+  MNL.Solves.marks : (MNL.mom (MNL.base κ ρ) (fun ω => ω.2.1) fun ω => r (MNL.seen A ω)) = 0
+constructor:
+  MNL.Solves.mk {η κ : Type} [Fintype η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ]
+    {ρ : MeasureTheory.Measure (MNL.Row η κ)} {δ : ℝ} {A : Matrix κ κ ℝ} {L : Matrix η κ ℝ} {J : Matrix κ κ ℝ}
+    {r : (κ → ℝ) × MNL.Row η κ → κ → ℝ} (psdA : A.PosSemidef) (flatA : MNL.Flat A) (firmA : MNL.Firm A)
+    (flatL : MNL.Flat L) (psdJ : J.PosSemidef) (flatJ : MNL.Flat J) (firmJ : MNL.Firm J) (meas : Measurable r)
+    (two : MeasureTheory.MemLp (fun ω => r (MNL.seen A ω)) 2 (MNL.base κ ρ))
+    (prox :
+      ∀ᵐ (ω : (κ → ℝ) × MNL.Row η κ) ∂MNL.base κ ρ,
+        MNL.Prox J ω.2.2 ((MNL.root A).mulVec ω.1 + L.transpose.mulVec ω.2.1) (r (MNL.seen A ω)))
+    (gram : (MNL.mom (MNL.base κ ρ) (fun ω => r (MNL.seen A ω)) fun ω => r (MNL.seen A ω)) = δ • A)
+    (noise : (MNL.mom (MNL.base κ ρ) (fun ω => r (MNL.seen A ω)) fun ω => (MNL.root A).mulVec ω.1) = -(δ • A))
+    (marks : (MNL.mom (MNL.base κ ρ) (fun ω => ω.2.1) fun ω => r (MNL.seen A ω)) = 0) : MNL.Solves ρ δ A L J r
+def MNL.leak : {κ : Type} → [Fintype κ] → Setoid κ → κ → (κ → ℝ) → ℝ :=
+fun {κ} [Fintype κ] π l y => ∑ j with ¬π j l, MNL.soft y j
+def MNL.plus : {κ : Type} → (π : Setoid κ) → (g : MNL.Block π) → (MNL.Mem π g → ℝ) → κ → ℝ :=
+fun {κ} π g v j => if h : MNL.cls π j = g then v ⟨j, h⟩ else 0
+structure MNL.Share {η κ : Type} [Fintype η] [Fintype κ] [DecidableEq κ] [TopologicalSpace κ] [DiscreteTopology κ]
+  [MeasurableSpace κ] [BorelSpace κ] (ρ : MeasureTheory.Measure (MNL.Row η κ)) (δ : ℝ) (π : Setoid κ) (g : MNL.Block π)
+  (A : Matrix (MNL.Mem π g) (MNL.Mem π g) ℝ) (L : Matrix η (MNL.Mem π g) ℝ)
+  (r : (MNL.Mem π g → ℝ) × MNL.Row η (MNL.Mem π g) → MNL.Mem π g → ℝ) : Prop
+number of parameters: 16
+fields:
+  MNL.Share.solves : 2 ≤ Fintype.card (MNL.Mem π g) →
+      ∃ J, MNL.Solves (MNL.part ρ (MNL.into π g)) (δ / MNL.mass ρ (MNL.into π g)) A L J r
+  MNL.Share.single : Fintype.card (MNL.Mem π g) = 1 →
+      A = 0 ∧
+        L = 0 ∧
+          (∀ (a : (MNL.Mem π g → ℝ) × MNL.Row η (MNL.Mem π g)), r a = 0) ∧
+            ∫ (ω : (MNL.Mem π g → ℝ) × MNL.Row η (MNL.Mem π g)),
+                MNL.loss (MNL.out A L r ω) ω.2.2 ∂MNL.base (MNL.Mem π g) (MNL.part ρ (MNL.into π g)) =
+              0
+constructor:
+  MNL.Share.mk {η κ : Type} [Fintype η] [Fintype κ] [DecidableEq κ] [TopologicalSpace κ] [DiscreteTopology κ]
+    [MeasurableSpace κ] [BorelSpace κ] {ρ : MeasureTheory.Measure (MNL.Row η κ)} {δ : ℝ} {π : Setoid κ}
+    {g : MNL.Block π} {A : Matrix (MNL.Mem π g) (MNL.Mem π g) ℝ} {L : Matrix η (MNL.Mem π g) ℝ}
+    {r : (MNL.Mem π g → ℝ) × MNL.Row η (MNL.Mem π g) → MNL.Mem π g → ℝ}
+    (solves :
+      2 ≤ Fintype.card (MNL.Mem π g) →
+        ∃ J, MNL.Solves (MNL.part ρ (MNL.into π g)) (δ / MNL.mass ρ (MNL.into π g)) A L J r)
+    (single :
+      Fintype.card (MNL.Mem π g) = 1 →
+        A = 0 ∧
+          L = 0 ∧
+            (∀ (a : (MNL.Mem π g → ℝ) × MNL.Row η (MNL.Mem π g)), r a = 0) ∧
+              ∫ (ω : (MNL.Mem π g → ℝ) × MNL.Row η (MNL.Mem π g)),
+                  MNL.loss (MNL.out A L r ω) ω.2.2 ∂MNL.base (MNL.Mem π g) (MNL.part ρ (MNL.into π g)) =
+                0) :
+    MNL.Share ρ δ π g A L r
+def MNL.stretch : {s η κ G : Type} →
+  [Nonempty G] → (G → κ) → ((s → ℝ) × MNL.Row η G → s → ℝ) → (s → ℝ) × MNL.Row η κ → s → ℝ :=
+fun {s η κ G} [Nonempty G] f r a => if a.2 ∈ MNL.within f then r (a.1, MNL.rename (Function.invFun f) a.2) else 0
+def MNL.predLaw : {s η κ : Type} →
+  [inst : Fintype s] →
+    [DecidableEq s] →
+      [inst_2 : Fintype η] →
+        [inst_3 : Fintype κ] →
+          [DecidableEq κ] →
+            [inst_5 : MeasurableSpace κ] →
+              MeasureTheory.Measure (MNL.Row η κ) →
+                Matrix s s ℝ →
+                  Matrix η s ℝ → ((s → ℝ) × MNL.Row η κ → s → ℝ) → MeasureTheory.Measure (Fin (MNL.dims s η κ) → ℝ) :=
+fun {s η κ} [Fintype s] [DecidableEq s] [Fintype η] [Fintype κ] [DecidableEq κ] [MeasurableSpace κ] ρ A L r =>
+  MeasureTheory.Measure.map (fun ω => MNL.code (MNL.pred A L r ω, ω.2)) (MNL.base s ρ)
+def MNL.strayed : {s η κ : Type} →
+  [inst : Fintype s] →
+    [inst_1 : Fintype η] →
+      [inst_2 : Fintype κ] →
+        [DecidableEq κ] →
+          Matrix s s ℝ →
+            Matrix η s ℝ →
+              MeasureTheory.Measure (Fin (MNL.dims s η κ) → ℝ) → ℝ → (n d : ℕ) → Set (MNL.Point s η κ n d) :=
+fun {s η κ} [Fintype s] [Fintype η] [Fintype κ] [DecidableEq κ] A L ν ε n d =>
+  {p | ε ≤ Access.Hull.sqn (p.2.1.transpose * p.2.1 - A)} ∪
+    ({p | ε ≤ Access.Hull.sqn (p.2.2.1 - L)} ∪ {p | ENNReal.ofReal ε ≤ Access.W2 (MNL.trained p.1 p.2.2.2) ν})
+def MNL.mixed : {η κ : Type} →
+  [Fintype η] →
+    [Fintype κ] →
+      [DecidableEq κ] →
+        [inst : TopologicalSpace κ] →
+          [DiscreteTopology κ] →
+            [inst_2 : MeasurableSpace κ] →
+              [BorelSpace κ] →
+                MeasureTheory.Measure (MNL.Row η κ) →
+                  (π : Setoid κ) →
+                    ((g : MNL.Block π) → Matrix (MNL.Mem π g) (MNL.Mem π g) ℝ) →
+                      ((g : MNL.Block π) → Matrix η (MNL.Mem π g) ℝ) →
+                        ((g : MNL.Block π) → (MNL.Mem π g → ℝ) × MNL.Row η (MNL.Mem π g) → MNL.Mem π g → ℝ) →
+                          (MNL.Row η κ × (κ → ℝ) → ℝ) → ℝ :=
+fun {η κ} [Fintype η] [Fintype κ] [DecidableEq κ] [TopologicalSpace κ] [DiscreteTopology κ] [MeasurableSpace κ]
+    [BorelSpace κ] ρ π A L r F =>
+  ∑ g,
+    MNL.mass ρ (MNL.into π g) *
+      ∫ (ω : (MNL.Mem π g → ℝ) × MNL.Row η (MNL.Mem π g)),
+        F
+          ((ω.2.1, ↑ω.2.2),
+            MNL.plus π g (MNL.soft (MNL.out (A g) (L g) (r g) ω))) ∂MNL.base (MNL.Mem π g) (MNL.part ρ (MNL.into π g))
+def MNL.frames : (m s : Type) → [Fintype m] → [Fintype s] → [DecidableEq s] → Set (Matrix m s ℝ) :=
+fun m s [Fintype m] [Fintype s] [DecidableEq s] => {U | U.transpose * U = 1}
+def MNL.aux : {m d s : Type} →
+  [Fintype d] →
+    [Fintype s] → [DecidableEq s] → Matrix d s ℝ → Matrix m s ℝ → Matrix m s ℝ × Matrix d s ℝ → Matrix m s ℝ :=
+fun {m d s} [Fintype d] [Fintype s] [DecidableEq s] Q U q => q.1 * MNL.rt Q - U * q.2.transpose * Q
+def MNL.two : (m d s : Type) →
+  [Fintype m] → [Fintype d] → [Fintype s] → MeasureTheory.Measure (Matrix m s ℝ × Matrix d s ℝ) :=
+fun m d s [Fintype m] [Fintype d] [Fintype s] => (Access.Exposure.gmat m s).prod (Access.Exposure.gmat d s)
+def MNL.both : (m d s : Type) →
+  [Fintype m] → [Fintype d] → [Fintype s] → MeasureTheory.Measure (Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ) :=
+fun m d s [Fintype m] [Fintype d] [Fintype s] => (Access.Exposure.gmat m d).prod (MNL.two m d s)
+structure MNL.Loss {m d s : Type} [Fintype m] [Fintype d] [Fintype s] (P : Type) [TopologicalSpace P]
+  (Q : P → Matrix d s ℝ) (f : P → Matrix m s ℝ → ℝ) (C : ℝ) : Prop
+number of parameters: 11
+fields:
+  MNL.Loss.contQ : Continuous Q
+  MNL.Loss.size : ∀ (p : P), Access.Hull.sqn (Q p) ≤ C ^ 2
+  MNL.Loss.cont : Continuous fun z => f z.1 z.2
+  MNL.Loss.lip : ∀ (p : P) (A B : Matrix m s ℝ), |f p A - f p B| ≤ C / √↑(Fintype.card m) * √(Access.Hull.sqn (A - B))
+constructor:
+  MNL.Loss.mk {m d s : Type} [Fintype m] [Fintype d] [Fintype s] {P : Type} [TopologicalSpace P] {Q : P → Matrix d s ℝ}
+    {f : P → Matrix m s ℝ → ℝ} {C : ℝ} (contQ : Continuous Q) (size : ∀ (p : P), Access.Hull.sqn (Q p) ≤ C ^ 2)
+    (cont : Continuous fun z => f z.1 z.2)
+    (lip : ∀ (p : P) (A B : Matrix m s ℝ), |f p A - f p B| ≤ C / √↑(Fintype.card m) * √(Access.Hull.sqn (A - B))) :
+    MNL.Loss P Q f C
+def MNL.primPay : {m d s : Type} →
+  [Fintype m] →
+    [Fintype d] →
+      [Fintype s] →
+        {P R : Type} → ℝ → (P → Matrix d s ℝ) → (R → Matrix m s ℝ) → (P → R → ℝ) → Matrix m d ℝ → P → R → ℝ :=
+fun {m d s} [Fintype m] [Fintype d] [Fintype s] {P R} l Q B c X p b => c p b + l * Access.Hull.dot (B b) (X * Q p)
+def MNL.lowPay : {m d s : Type} →
+  [Fintype m] →
+    [Fintype d] →
+      [Fintype s] →
+        [DecidableEq s] →
+          {P R : Type} →
+            ℝ → (P → Matrix d s ℝ) → (R → Matrix m s ℝ) → (P → R → ℝ) → Matrix m s ℝ × Matrix d s ℝ → P → R → ℝ :=
+fun {m d s} [Fintype m] [Fintype d] [Fintype s] [DecidableEq s] {P R} l Q B c q p b =>
+  c p b + l * (Access.Hull.dot (B b) (q.1 * MNL.rt (Q p)) - MNL.nuc (B b * (Q p).transpose * q.2))
+def MNL.rotPay : {m d s : Type} →
+  [inst : Fintype m] →
+    [Fintype d] →
+      [inst_2 : Fintype s] →
+        [inst_3 : DecidableEq s] →
+          {P R : Type} →
+            ℝ →
+              (P → Matrix d s ℝ) →
+                (R → Matrix m s ℝ) → (P → R → ℝ) → Matrix m s ℝ × Matrix d s ℝ → P × ↑(MNL.frames m s) → R → ℝ :=
+fun {m d s} [Fintype m] [Fintype d] [Fintype s] [DecidableEq s] {P R} l Q B c q z b =>
+  c z.1 b + l * Access.Hull.dot (B b) (MNL.aux (Q z.1) (↑z.2) q)
+def MNL.highPay : {m d s : Type} →
+  [Fintype m] →
+    [Fintype d] →
+      [Fintype s] →
+        [DecidableEq s] →
+          {P R : Type} →
+            ℝ → (P → Matrix d s ℝ) → (R → Matrix m s ℝ) → (P → R → ℝ) → Matrix m s ℝ × Matrix d s ℝ → P → R → ℝ :=
+fun {m d s} [Fintype m] [Fintype d] [Fintype s] [DecidableEq s] {P R} l Q B c q p b =>
+  c p b + l * (Access.Hull.dot (Q p) (q.2 * MNL.rt (B b)) + MNL.nuc (Q p * (B b).transpose * q.1))
+structure MNL.Duel {m d s : Type} [Fintype m] [Fintype d] [Fintype s] (P R : Type) [TopologicalSpace P]
+  [TopologicalSpace R] (Q : P → Matrix d s ℝ) (B : R → Matrix m s ℝ) (c : P → R → ℝ) (C : ℝ) : Prop
+number of parameters: 14
+fields:
+  MNL.Duel.contQ : Continuous Q
+  MNL.Duel.contB : Continuous B
+  MNL.Duel.contc : Continuous fun x => c x.1 x.2
+  MNL.Duel.sizeQ : ∀ (p : P), Access.Hull.sqn (Q p) ≤ C ^ 2
+  MNL.Duel.sizeB : ∀ (b : R), Access.Hull.sqn (B b) ≤ C ^ 2
+constructor:
+  MNL.Duel.mk {m d s : Type} [Fintype m] [Fintype d] [Fintype s] {P R : Type} [TopologicalSpace P] [TopologicalSpace R]
+    {Q : P → Matrix d s ℝ} {B : R → Matrix m s ℝ} {c : P → R → ℝ} {C : ℝ} (contQ : Continuous Q) (contB : Continuous B)
+    (contc : Continuous fun x => c x.1 x.2) (sizeQ : ∀ (p : P), Access.Hull.sqn (Q p) ≤ C ^ 2)
+    (sizeB : ∀ (b : R), Access.Hull.sqn (B b) ≤ C ^ 2) : MNL.Duel P R Q B c C
+structure MNL.Ordered {m d s : Type} [Fintype m] [Fintype d] [Fintype s] [DecidableEq s] {P R : Type}
+  [TopologicalSpace P] [TopologicalSpace R] (l : ℝ) (Q : P → Matrix d s ℝ) (B : R → Matrix m s ℝ) (c : P → R → ℝ)
+  (ε : ℝ) : Prop
+number of parameters: 16
+fields:
+  MNL.Ordered.prim_min : MNL.Near (MNL.both m d s) (fun x => MNL.vmin (MNL.primPay l Q B c x.1)) ε
+  MNL.Ordered.rot : MNL.Near (MNL.both m d s) (fun x => MNL.vmin (MNL.rotPay l Q B c x.2)) ε
+  MNL.Ordered.low : MNL.Near (MNL.both m d s) (fun x => MNL.vmin (MNL.lowPay l Q B c x.2)) ε
+  MNL.Ordered.high : MNL.Near (MNL.both m d s) (fun x => MNL.vmax (MNL.highPay l Q B c x.2)) ε
+  MNL.Ordered.prim_max : MNL.Near (MNL.both m d s) (fun x => MNL.vmax (MNL.primPay l Q B c x.1)) ε
+  MNL.Ordered.first : ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ),
+        MNL.vmin (MNL.rotPay l Q B c x.2) ∂MNL.both m d s ≤
+      ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ), MNL.vmin (MNL.primPay l Q B c x.1) ∂MNL.both m d s + ε
+  MNL.Ordered.second : ∀ (q : Matrix m s ℝ × Matrix d s ℝ),
+      MNL.vmin (MNL.lowPay l Q B c q) ≤ MNL.vmin (MNL.rotPay l Q B c q)
+  MNL.Ordered.third : ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ),
+        MNL.vmax (MNL.highPay l Q B c x.2) ∂MNL.both m d s ≤
+      ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ), MNL.vmin (MNL.lowPay l Q B c x.2) ∂MNL.both m d s + ε
+  MNL.Ordered.fourth : ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ),
+        MNL.vmax (MNL.primPay l Q B c x.1) ∂MNL.both m d s ≤
+      ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ), MNL.vmax (MNL.highPay l Q B c x.2) ∂MNL.both m d s + ε
+constructor:
+  MNL.Ordered.mk {m d s : Type} [Fintype m] [Fintype d] [Fintype s] [DecidableEq s] {P R : Type} [TopologicalSpace P]
+    [TopologicalSpace R] {l : ℝ} {Q : P → Matrix d s ℝ} {B : R → Matrix m s ℝ} {c : P → R → ℝ} {ε : ℝ}
+    (prim_min : MNL.Near (MNL.both m d s) (fun x => MNL.vmin (MNL.primPay l Q B c x.1)) ε)
+    (rot : MNL.Near (MNL.both m d s) (fun x => MNL.vmin (MNL.rotPay l Q B c x.2)) ε)
+    (low : MNL.Near (MNL.both m d s) (fun x => MNL.vmin (MNL.lowPay l Q B c x.2)) ε)
+    (high : MNL.Near (MNL.both m d s) (fun x => MNL.vmax (MNL.highPay l Q B c x.2)) ε)
+    (prim_max : MNL.Near (MNL.both m d s) (fun x => MNL.vmax (MNL.primPay l Q B c x.1)) ε)
+    (first :
+      ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ), MNL.vmin (MNL.rotPay l Q B c x.2) ∂MNL.both m d s ≤
+        ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ), MNL.vmin (MNL.primPay l Q B c x.1) ∂MNL.both m d s + ε)
+    (second : ∀ (q : Matrix m s ℝ × Matrix d s ℝ), MNL.vmin (MNL.lowPay l Q B c q) ≤ MNL.vmin (MNL.rotPay l Q B c q))
+    (third :
+      ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ), MNL.vmax (MNL.highPay l Q B c x.2) ∂MNL.both m d s ≤
+        ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ), MNL.vmin (MNL.lowPay l Q B c x.2) ∂MNL.both m d s + ε)
+    (fourth :
+      ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ), MNL.vmax (MNL.primPay l Q B c x.1) ∂MNL.both m d s ≤
+        ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ), MNL.vmax (MNL.highPay l Q B c x.2) ∂MNL.both m d s + ε) :
+    MNL.Ordered l Q B c ε
+def MNL.Mends : {n p : ℕ} → Matrix (Fin n) (Fin p) ℝ → ℝ → Prop :=
+fun {n p} B C =>
+  ∀ (e : Fin n → ℝ),
+    ∃ w z, e = B.mulVec w + z ∧ MNL.nm w ≤ C * (MNL.nm e / √↑n) ∧ ∀ (i : Fin n), |z i| ≤ C * (MNL.nm e / √↑n)
+@MNL.class_partition : ∀ {η κ : Type} [inst : Fintype η] [DecidableEq η] [inst_2 : Fintype κ] [inst_3 : DecidableEq κ]
+  [inst_4 : TopologicalSpace κ] [inst_5 : DiscreteTopology κ] [inst_6 : MeasurableSpace κ] [inst_7 : BorelSpace κ]
+  {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {o : Option η},
+  MNL.Model ρ o →
+    2 ≤ Fintype.card κ →
+      (0 < MNL.weakThr ρ ∧ IsLeast {t | ∃ i j, i ≠ j ∧ t = MNL.pairThr ρ i j} (MNL.weakThr ρ)) ∧
+        (∀ (i j : κ), i ≠ j → IsLeast {t | ∃ π, ¬π i j ∧ t = MNL.splitThr ρ π} (MNL.pairThr ρ i j)) ∧
+          (IsGreatest {t | ∃ i j, i ≠ j ∧ t = MNL.pairThr ρ i j} (MNL.allThr ρ) ∧ MNL.allThr ρ ≤ 1 / 2) ∧
+            ∀ (δ : ℝ),
+              0 < δ →
+                ∀ (N D : ℕ → ℕ),
+                  Filter.Tendsto N Filter.atTop Filter.atTop →
+                    Filter.Tendsto (fun m => ↑(D m) / ↑(N m)) Filter.atTop (nhds δ) →
+                      (∀ (π : Setoid κ),
+                          (MNL.splitThr ρ π < δ →
+                              Filter.Tendsto
+                                (fun m => (MNL.data ρ (N m) (D m)).real {x | ¬MNL.Separable (MNL.regroup π x)})
+                                Filter.atTop (nhds 0)) ∧
+                            (δ < MNL.splitThr ρ π →
+                              Filter.Tendsto
+                                (fun m => (MNL.data ρ (N m) (D m)).real {x | MNL.Separable (MNL.regroup π x)})
+                                Filter.atTop (nhds 0))) ∧
+                        ((∀ (i j : κ), i ≠ j → MNL.pairThr ρ i j ≠ δ) →
+                          ∃ π,
+                            (∀ (i j : κ), π i j ↔ i = j ∨ δ < MNL.pairThr ρ i j) ∧
+                              Filter.Tendsto (fun m => (MNL.data ρ (N m) (D m)).real {x | ¬MNL.Split π x}) Filter.atTop
+                                (nhds 0))
+'MNL.class_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.finest_iff : ∀ {η κ : Type} [inst : Fintype η] [DecidableEq η] [inst_2 : Fintype κ] [inst_3 : DecidableEq κ]
+  [inst_4 : TopologicalSpace κ] [DiscreteTopology κ] [inst_6 : MeasurableSpace κ] [BorelSpace κ]
+  {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ} {o : Option η},
+  MNL.Model ρ o →
+    0 < δ →
+      (∀ (i j : κ), i ≠ j → MNL.pairThr ρ i j ≠ δ) → ∀ {i j : κ}, (MNL.finest ρ δ) i j ↔ i = j ∨ δ < MNL.pairThr ρ i j
+'MNL.finest_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.separable_above : ∀ {η κ : Type} [inst : Fintype η] [DecidableEq η] [inst_2 : Fintype κ] [DecidableEq κ]
+  [inst_4 : TopologicalSpace κ] [DiscreteTopology κ] [inst_6 : MeasurableSpace κ] [BorelSpace κ]
+  {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ} {o : Option η},
+  MNL.Model ρ o →
+    0 < δ →
+      ∀ {π : Setoid κ},
+        MNL.splitThr ρ π < δ →
+          ∀ {N D : ℕ → ℕ},
+            Filter.Tendsto N Filter.atTop Filter.atTop →
+              Filter.Tendsto (fun j => ↑(D j) / ↑(N j)) Filter.atTop (nhds δ) →
+                Filter.Tendsto (fun j => (MNL.data ρ (N j) (D j)).real {x | ¬MNL.Separable (MNL.regroup π x)})
+                  Filter.atTop (nhds 0)
+'MNL.separable_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.separable_below' : ∀ {η κ : Type} [inst : Fintype η] [DecidableEq η] [inst_2 : Fintype κ] [DecidableEq κ]
+  [inst_4 : TopologicalSpace κ] [DiscreteTopology κ] [inst_6 : MeasurableSpace κ] [BorelSpace κ]
+  {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ} {o : Option η},
+  MNL.Model ρ o →
+    0 < δ →
+      ∀ {π : Setoid κ},
+        δ < MNL.splitThr ρ π →
+          ∀ {N D : ℕ → ℕ},
+            Filter.Tendsto N Filter.atTop Filter.atTop →
+              Filter.Tendsto (fun j => ↑(D j) / ↑(N j)) Filter.atTop (nhds δ) →
+                Filter.Tendsto (fun j => (MNL.data ρ (N j) (D j)).real {x | MNL.Separable (MNL.regroup π x)})
+                  Filter.atTop (nhds 0)
+'MNL.separable_below'' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.estimate_below : ∀ {η κ : Type} [inst : Fintype η] [DecidableEq η] [inst_2 : Fintype κ] [inst_3 : DecidableEq κ]
+  [inst_4 : TopologicalSpace κ] [DiscreteTopology κ] [inst_6 : MeasurableSpace κ] [BorelSpace κ]
+  {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ} {o : Option η},
+  MNL.Model ρ o →
+    0 < δ →
+      δ < MNL.weakThr ρ →
+        ∀ {N D : ℕ → ℕ},
+          Filter.Tendsto N Filter.atTop Filter.atTop →
+            Filter.Tendsto (fun m => ↑(D m) / ↑(N m)) Filter.atTop (nhds δ) →
+              Filter.Tendsto
+                (fun m =>
+                  (MNL.data ρ (N m) (D m)).real
+                    {x |
+                      ¬∃! c,
+                          (MNL.Flat c.1 ∧ MNL.Flat c.2) ∧
+                            ∀ (Q : Matrix (Fin (D m)) κ ℝ) (L : Matrix η κ ℝ),
+                              MNL.fullLoss x c.1 c.2 ≤ MNL.fullLoss x Q L})
+                Filter.atTop (nhds 0)
+'MNL.estimate_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.estimate_above : ∀ {η κ : Type} [inst : Fintype η] [DecidableEq η] [inst_2 : Fintype κ] [inst_3 : DecidableEq κ]
+  [inst_4 : TopologicalSpace κ] [DiscreteTopology κ] [inst_6 : MeasurableSpace κ] [BorelSpace κ]
+  {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ} {o : Option η},
+  MNL.Model ρ o →
+    2 ≤ Fintype.card κ →
+      MNL.weakThr ρ < δ →
+        ∀ {N D : ℕ → ℕ},
+          Filter.Tendsto N Filter.atTop Filter.atTop →
+            Filter.Tendsto (fun m => ↑(D m) / ↑(N m)) Filter.atTop (nhds δ) →
+              Filter.Tendsto
+                (fun m =>
+                  (MNL.data ρ (N m) (D m)).real
+                    {x |
+                      ∃ Q L,
+                        ∀ (Q' : Matrix (Fin (D m)) κ ℝ) (L' : Matrix η κ ℝ), MNL.fullLoss x Q L ≤ MNL.fullLoss x Q' L'})
+                Filter.atTop (nhds 0)
+'MNL.estimate_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.joint_margin : ∀ {η κ : Type} [inst : Fintype η] [inst_1 : DecidableEq η] [inst_2 : Fintype κ]
+  [inst_3 : DecidableEq κ] [inst_4 : TopologicalSpace κ] [DiscreteTopology κ] [inst_6 : MeasurableSpace κ]
+  [BorelSpace κ] {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ}
+  {o : Option η},
+  MNL.Model ρ o →
+    0 < δ →
+      2 ≤ Fintype.card κ →
+        ∀ {N D : ℕ → ℕ},
+          Filter.Tendsto N Filter.atTop Filter.atTop →
+            Filter.Tendsto (fun j => ↑(D j) / ↑(N j)) Filter.atTop (nhds δ) →
+              (∀ U ∈ nhds (MNL.testValue ρ o δ 1),
+                  Filter.Tendsto (fun j => (MNL.data ρ (N j) (D j)).real {x | MNL.leastCost o x ∉ U}) Filter.atTop
+                    (nhds 0)) ∧
+                (MNL.testValue ρ o δ 1 < ⊤ ↔ sInf {δ' | 0 < δ' ∧ MNL.testValue ρ o δ' 1 < ⊤} < δ) ∧
+                  (∀ (c : ℝ),
+                      0 < c →
+                        ∀ U ∈ nhds ((ENNReal.ofReal c / MNL.testValue ρ o δ 1) ^ (1 / 2)),
+                          Filter.Tendsto (fun j => (MNL.data ρ (N j) (D j)).real {x | MNL.best o c x ∉ U}) Filter.atTop
+                            (nhds 0)) ∧
+                    (MNL.testValue ρ o δ 1 < ⊤ →
+                      ∃ A L r,
+                        (A.PosSemidef ∧
+                            MNL.Flat A ∧
+                              MNL.Flat L ∧
+                                MNL.Affordable ρ δ 1 A L ∧ MNL.testValue ρ o δ 1 = ENNReal.ofReal (MNL.cost o A L)) ∧
+                          (∀ (A' : Matrix κ κ ℝ) (L' : Matrix η κ ℝ),
+                              A'.PosSemidef →
+                                MNL.Flat A' →
+                                  MNL.Flat L' →
+                                    MNL.Affordable ρ δ 1 A' L' →
+                                      MNL.testValue ρ o δ 1 = ENNReal.ofReal (MNL.cost o A' L') → A' = A ∧ L' = L) ∧
+                            (MNL.Fit ρ δ A r ∧
+                                ∀ᵐ (ω : (κ → ℝ) × MNL.Row η κ) ∂MNL.base κ ρ,
+                                  MNL.Keeps (MNL.even κ 1) ω.2.2 (MNL.out A L r ω)) ∧
+                              (∀ (Ω : Type) [inst_9 : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
+                                  [MeasureTheory.IsProbabilityMeasure P] (Z R : Ω → κ → ℝ) (b : Ω → MNL.Row η κ),
+                                  MNL.Fits ρ δ A P Z b R →
+                                    (∀ᵐ (ω : Ω) ∂P,
+                                        MNL.Keeps (MNL.even κ 1) (b ω).2 (Z ω + L.transpose.mulVec (b ω).1 + R ω)) →
+                                      (∀ᵐ (ω : Ω) ∂P, R ω = r (Z ω, b ω)) ∧
+                                        ∀ (v : κ → ℝ), ∫ (ω : Ω), (v ⬝ᵥ R ω) ^ 2 ∂P = δ * v ⬝ᵥ A.mulVec v) ∧
+                                (∀ (c : ℕ → ℝ),
+                                    Filter.Tendsto (fun j => ENNReal.ofReal (c j)) Filter.atTop
+                                        (nhds (MNL.testValue ρ o δ 1)) →
+                                      ∀ (ε : ℝ),
+                                        0 < ε →
+                                          Filter.Tendsto
+                                            (fun j =>
+                                              (MNL.data ρ (N j) (D j)).real
+                                                {x |
+                                                  ∃ Q L',
+                                                    MNL.Holds (MNL.even κ 1) x Q L' ∧
+                                                      MNL.charge o Q L' ≤ c j ∧
+                                                        (ε ≤ Access.Hull.sqn (Q.transpose * Q - A) ∨
+                                                          ε ≤ Access.Hull.sqn (L' - L) ∨
+                                                            ENNReal.ofReal ε ≤
+                                                                Access.W2 (MNL.trained x.1 (MNL.scores x Q L'))
+                                                                  (MNL.witLaw ρ A L r) ∨
+                                                              ENNReal.ofReal ε <
+                                                                Access.W2 (MNL.fresh ρ Q L') (MNL.freshLimit ρ A L))})
+                                            Filter.atTop (nhds 0)) ∧
+                                  Filter.Tendsto
+                                      (fun j => (MNL.data ρ (N j) (D j)).real {x | ¬∃ Q L', MNL.Exact o x Q L'})
+                                      Filter.atTop (nhds 0) ∧
+                                    ∀ (ε : ℝ),
+                                      0 < ε →
+                                        Filter.Tendsto
+                                          (fun j =>
+                                            (MNL.data ρ (N j) (D j)).real
+                                              {x |
+                                                ∃ Q L',
+                                                  MNL.Exact o x Q L' ∧
+                                                    ε <
+                                                      |MNL.tightFrac x Q L' -
+                                                          (MNL.base κ ρ).real
+                                                            {ω | ¬MNL.Keeps (MNL.even κ 1) ω.2.2 (MNL.plain A L ω)}|})
+                                          Filter.atTop (nhds 0))
+'MNL.joint_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.testValue_eq : ∀ {η κ : Type} [inst : Fintype η] [inst_1 : DecidableEq η] [inst_2 : Fintype κ]
+  [inst_3 : DecidableEq κ] [inst_4 : TopologicalSpace κ] [DiscreteTopology κ] [inst_6 : MeasurableSpace κ]
+  [BorelSpace κ] {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ}
+  {o : Option η},
+  2 ≤ Fintype.card κ →
+    MeasureTheory.MemLp (fun b => b.1) 2 ρ → ∀ (t : ℝ), MNL.testValue ρ o δ t = MNL.worth ρ o δ (MNL.even κ t)
+'MNL.testValue_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.couple : ∀ {s t B : Type} [inst : Fintype s] [inst_1 : DecidableEq s] [inst_2 : Fintype t] [inst_3 : DecidableEq t]
+  [inst_4 : MeasurableSpace B] [inst_5 : TopologicalSpace B] [PolishSpace B] [BorelSpace B]
+  {ρ : MeasureTheory.Measure B} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ},
+  0 < δ →
+    ∀ {A₁ : Matrix s s ℝ} {A₂ : Matrix t t ℝ} {r₁ : (s → ℝ) × B → s → ℝ} {r₂ : (t → ℝ) × B → t → ℝ},
+      MNL.Fit ρ δ A₁ r₁ →
+        MNL.Fit ρ δ A₂ r₂ →
+          ∃ C z,
+            MeasureTheory.MeasurePreserving (fun ω => (z ω, ω.2)) (MNL.twin s t ρ) (MNL.base t ρ) ∧
+              (∃ K, C = MNL.root A₁ * K * MNL.root A₂ ∧ z = MNL.turn K) ∧
+                (∀ (u : s → ℝ) (v : t → ℝ),
+                    ∫ (ω : MNL.Twin s t B),
+                        u ⬝ᵥ r₁ (MNL.seen A₁ (ω.1.1, ω.2)) * v ⬝ᵥ r₂ (MNL.seen A₂ (z ω, ω.2)) ∂MNL.twin s t ρ =
+                      δ * u ⬝ᵥ C.mulVec v) ∧
+                  ∀ (κ : Type) [inst_9 : Fintype κ] [inst_10 : DecidableEq κ] (M₁ : Matrix κ s ℝ) (M₂ : Matrix κ t ℝ),
+                    MNL.Fits ρ δ (MNL.cov A₁ A₂ C M₁ M₂) (MNL.twin s t ρ)
+                      (fun ω => M₁.mulVec ((MNL.root A₁).mulVec ω.1.1) + M₂.mulVec ((MNL.root A₂).mulVec (z ω)))
+                      Prod.snd fun ω =>
+                      M₁.mulVec (r₁ (MNL.seen A₁ (ω.1.1, ω.2))) + M₂.mulVec (r₂ (MNL.seen A₂ (z ω, ω.2)))
+'MNL.couple' depends on axioms: [propext, Classical.choice, Quot.sound]
+MNL.rotate : ∀ (s : Type) [inst : Fintype s] [inst_1 : DecidableEq s] {C Cd ε : ℝ},
+  0 < C →
+    0 < Cd →
+      0 < ε →
+        ∃ N,
+          ∀ (m d : Type) [inst_2 : Fintype m] [inst_3 : Fintype d],
+            N ≤ Fintype.card m →
+              Fintype.card s ≤ Fintype.card d →
+                ↑(Fintype.card d) ≤ Cd * ↑(Fintype.card m) →
+                  ∀ (P : Type) [inst_4 : TopologicalSpace P] [CompactSpace P] [Nonempty P] (Q : P → Matrix d s ℝ)
+                    (f : P → Matrix m s ℝ → ℝ),
+                    MNL.Loss P Q f C →
+                      ∫ (q : Matrix m s ℝ × Matrix d s ℝ), ⨅ z, f z.1 (MNL.aux (Q z.1) (↑z.2) q) ∂MNL.two m d s ≤
+                        ∫ (X : Matrix m d ℝ), ⨅ p, f p (X * Q p) ∂Access.Exposure.gmat m d + ε
+'MNL.rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+MNL.pair_frame : ∀ (s : Type) [inst : Fintype s] [inst_1 : DecidableEq s] {C Cd ε : ℝ},
+  0 < C →
+    0 < Cd →
+      0 < ε →
+        ∃ κ,
+          0 < κ ∧
+            ∃ N,
+              ∀ (m d : Type) [inst_2 : Fintype m] [inst_3 : Fintype d],
+                N ≤ Fintype.card m →
+                  Fintype.card s ≤ Fintype.card m →
+                    Fintype.card s ≤ Fintype.card d →
+                      ↑(Fintype.card d) ≤ Cd * ↑(Fintype.card m) →
+                        ∀ (Ω : Set (Matrix d s ℝ × Matrix m s ℝ)),
+                          IsCompact Ω →
+                            (∀ p ∈ Ω, Access.Hull.sqn p.1 ≤ C ^ 2 ∧ Access.Hull.sqn p.2 ≤ C ^ 2 * ↑(Fintype.card m)) →
+                              Real.exp (-(κ * ↑(Fintype.card m))) ≤
+                                  (Access.Exposure.gmat m d).real
+                                    {X | ∃ p ∈ Ω, Access.Hull.sqn (X * p.1 - p.2) ≤ κ ^ 2 * ↑(Fintype.card m)} →
+                                (MNL.two m d s).real
+                                    {q |
+                                      ¬∃ p ∈ Ω,
+                                          ∃ U ∈ MNL.frames m s,
+                                            Access.Hull.sqn (MNL.aux p.1 U q - p.2) ≤ ε * ↑(Fintype.card m)} ≤
+                                  ε
+'MNL.pair_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+MNL.ordered : ∀ (s : Type) [inst : Fintype s] [inst_1 : DecidableEq s] {C Cd ε : ℝ},
+  0 < C →
+    0 < Cd →
+      0 < ε →
+        ∃ N,
+          ∀ (m d : Type) [inst_2 : Fintype m] [inst_3 : Fintype d],
+            N ≤ Fintype.card m →
+              ↑(Fintype.card d) ≤ Cd * ↑(Fintype.card m) →
+                ↑(Fintype.card m) ≤ Cd * ↑(Fintype.card d) →
+                  ∀ (P R : Type) [inst_4 : TopologicalSpace P] [CompactSpace P] [Nonempty P]
+                    [inst_7 : TopologicalSpace R] [CompactSpace R] [Nonempty R] (Q : P → Matrix d s ℝ)
+                    (B : R → Matrix m s ℝ) (c : P → R → ℝ),
+                    MNL.Duel P R Q B c C → MNL.Ordered (1 / √↑(Fintype.card m)) Q B c ε
+'MNL.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.Ordered.chain : ∀ {m d s : Type} [inst : Fintype m] [inst_1 : Fintype d] [inst_2 : Fintype s]
+  [inst_3 : DecidableEq s] {P R : Type} [inst_4 : TopologicalSpace P] [inst_5 : TopologicalSpace R] {l ε : ℝ}
+  {Q : P → Matrix d s ℝ} {B : R → Matrix m s ℝ} {c : P → R → ℝ},
+  MNL.Ordered l Q B c ε →
+    0 ≤ ε →
+      ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ),
+            max (MNL.vmin (MNL.lowPay l Q B c x.2) - MNL.vmin (MNL.primPay l Q B c x.1)) 0 ∂MNL.both m d s ≤
+          3 * ε ∧
+        (∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ),
+                max (MNL.vmin (MNL.rotPay l Q B c x.2) - MNL.vmin (MNL.primPay l Q B c x.1)) 0 ∂MNL.both m d s ≤
+              3 * ε ∧
+            ∀ (q : Matrix m s ℝ × Matrix d s ℝ), MNL.vmin (MNL.lowPay l Q B c q) ≤ MNL.vmin (MNL.rotPay l Q B c q)) ∧
+          ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ),
+                max (MNL.vmax (MNL.highPay l Q B c x.2) - MNL.vmin (MNL.lowPay l Q B c x.2)) 0 ∂MNL.both m d s ≤
+              3 * ε ∧
+            ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ),
+                max (MNL.vmax (MNL.primPay l Q B c x.1) - MNL.vmax (MNL.highPay l Q B c x.2)) 0 ∂MNL.both m d s ≤
+              3 * ε
+'MNL.Ordered.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.Ordered.agree : ∀ {m d s : Type} [inst : Fintype m] [inst_1 : Fintype d] [inst_2 : Fintype s]
+  [inst_3 : DecidableEq s] {P R : Type} [inst_4 : TopologicalSpace P] [inst_5 : TopologicalSpace R] {l ε : ℝ}
+  {Q : P → Matrix d s ℝ} {B : R → Matrix m s ℝ} {c : P → R → ℝ},
+  MNL.Ordered l Q B c ε →
+    ∀ {δ : ℝ},
+      ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ), MNL.vmin (MNL.primPay l Q B c x.1) ∂MNL.both m d s ≤
+          ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ), MNL.vmax (MNL.primPay l Q B c x.1) ∂MNL.both m d s + δ →
+        0 ≤ δ →
+          0 ≤ ε →
+            ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ),
+                  |MNL.vmin (MNL.rotPay l Q B c x.2) - MNL.vmin (MNL.primPay l Q B c x.1)| ∂MNL.both m d s ≤
+                5 * ε + δ ∧
+              ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ),
+                    |MNL.vmin (MNL.lowPay l Q B c x.2) - MNL.vmin (MNL.primPay l Q B c x.1)| ∂MNL.both m d s ≤
+                  5 * ε + δ ∧
+                ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ),
+                      |MNL.vmax (MNL.highPay l Q B c x.2) - MNL.vmin (MNL.primPay l Q B c x.1)| ∂MNL.both m d s ≤
+                    5 * ε + δ ∧
+                  ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ),
+                      |MNL.vmax (MNL.primPay l Q B c x.1) - MNL.vmin (MNL.primPay l Q B c x.1)| ∂MNL.both m d s ≤
+                    5 * ε + δ
+'MNL.Ordered.agree' depends on axioms: [propext, Classical.choice, Quot.sound]
+MNL.convex_rotate : ∀ (s : Type) [inst : Fintype s] [inst_1 : DecidableEq s] {C Cd ε : ℝ},
+  0 < C →
+    0 < Cd →
+      0 < ε →
+        ∃ N,
+          ∀ (m d : Type) [inst_2 : Fintype m] [inst_3 : Fintype d],
+            N ≤ Fintype.card m →
+              ↑(Fintype.card d) ≤ Cd * ↑(Fintype.card m) →
+                ↑(Fintype.card m) ≤ Cd * ↑(Fintype.card d) →
+                  ∀ (E : Type) [inst_4 : TopologicalSpace E] [inst_5 : AddCommGroup E] [inst_6 : Module ℝ E]
+                    [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] (D : Set E),
+                    Convex ℝ D →
+                      IsCompact D →
+                        D.Nonempty →
+                          ∀ (Q : E →ₗ[ℝ] Matrix d s ℝ) (f : E → Matrix m s ℝ → ℝ),
+                            MNL.Loss (↑D) (fun p => Q ↑p) (fun p => f ↑p) C →
+                              (ConvexOn ℝ (D ×ˢ Set.univ) fun z => f z.1 z.2) →
+                                ∫ (x : Matrix m d ℝ × Matrix m s ℝ × Matrix d s ℝ),
+                                    |(⨅ z, f (↑z.1) (MNL.aux (Q ↑z.1) (↑z.2) x.2)) -
+                                        ⨅ p, f (↑p) (x.1 * Q ↑p)| ∂MNL.both m d s ≤
+                                  ε
+'MNL.convex_rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.correct_margin : ∀ {q : ℝ},
+  0 < q →
+    ∃ C κ,
+      0 < C ∧
+        0 < κ ∧
+          ∀ (n p : ℕ),
+            0 < n →
+              q / 2 * ↑n ≤ ↑p →
+                ↑p ≤ 2 * q * ↑n →
+                  (Access.Exposure.gmat (Fin n) (Fin p)) {B | ¬MNL.Mends B C} ≤
+                    ENNReal.ofReal (2 * Real.exp (-(κ * ↑n)))
+'MNL.correct_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.Mends.columns : ∀ {s : Type} [inst : Fintype s] {n p : ℕ} {B : Matrix (Fin n) (Fin p) ℝ} {C : ℝ},
+  0 < C →
+    MNL.Mends B C →
+      ∀ (E : Matrix (Fin n) s ℝ),
+        ∃ W Z,
+          E = B * W + Z ∧
+            Access.Hull.sqn W ≤ C ^ 2 * (Access.Hull.sqn E / ↑n) ∧
+              ∀ (i : Fin n) (j : s), |Z i j| ≤ C * √(Access.Hull.sqn E / ↑n)
+'MNL.Mends.columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.pair_split : ∀ {η κ : Type} [inst : Fintype η] [DecidableEq η] [inst_2 : Fintype κ] [inst_3 : DecidableEq κ]
+  [inst_4 : TopologicalSpace κ] [DiscreteTopology κ] [inst_6 : MeasurableSpace κ] [BorelSpace κ]
+  {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ} {o : Option η}
+  {A : Matrix κ κ ℝ} {L : Matrix η κ ℝ},
+  MNL.Model ρ o →
+    0 ≤ δ →
+      MNL.Passes ρ δ (MNL.even κ 0) A L →
+        ∀ {i j : κ}, 0 < MNL.diff i j ⬝ᵥ A.mulVec (MNL.diff i j) → ∃ π, ¬π i j ∧ MNL.splitThr ρ π ≤ δ
+'MNL.pair_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.refine_split : ∀ {η κ G : Type} [inst : Fintype η] [DecidableEq η] [inst_2 : Fintype κ] [inst_3 : DecidableEq κ]
+  [inst_4 : Fintype G] [DecidableEq G] [inst_6 : Nonempty G] [inst_7 : TopologicalSpace κ] [DiscreteTopology κ]
+  [inst_9 : MeasurableSpace κ] [BorelSpace κ] [inst_11 : TopologicalSpace G] [DiscreteTopology G]
+  [inst_13 : MeasurableSpace G] [BorelSpace G] {ρ : MeasureTheory.Measure (MNL.Row η κ)}
+  [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ} {o : Option η} {f : G → κ},
+  MNL.Model ρ o →
+    0 ≤ δ →
+      Function.Injective f →
+        ∀ {π : Setoid κ},
+          (∀ (i j : κ), i ∈ Set.range f → (π i j ↔ j ∈ Set.range f)) →
+            ∀ {θ : Setoid G} [MeasureTheory.IsProbabilityMeasure (MNL.part ρ f)],
+              MNL.splitThr ρ π ≤ δ →
+                MNL.splitThr (MNL.part ρ f) θ ≤ δ / MNL.mass ρ f → MNL.splitThr ρ (MNL.refined π f θ) ≤ δ
+'MNL.refine_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.likelihood : ∀ {η κ : Type} [inst : Fintype η] [DecidableEq η] [inst_2 : Fintype κ] [inst_3 : DecidableEq κ]
+  [inst_4 : TopologicalSpace κ] [DiscreteTopology κ] [inst_6 : MeasurableSpace κ] [BorelSpace κ]
+  {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ} {o : Option η},
+  MNL.Model ρ o →
+    2 ≤ Fintype.card κ →
+      0 < δ →
+        ∀ {N D : ℕ → ℕ},
+          Filter.Tendsto N Filter.atTop Filter.atTop →
+            Filter.Tendsto (fun j => ↑(D j) / ↑(N j)) Filter.atTop (nhds δ) →
+              (δ < MNL.weakThr ρ →
+                  ∃ A L J r,
+                    MNL.Solves ρ δ A L J r ∧
+                      (∀ (A' : Matrix κ κ ℝ) (L' : Matrix η κ ℝ) (J' : Matrix κ κ ℝ)
+                          (r' : (κ → ℝ) × MNL.Row η κ → κ → ℝ),
+                          MNL.Solves ρ δ A' L' J' r' →
+                            A' = A ∧
+                              L' = L ∧
+                                J' = J ∧
+                                  ∀ᵐ (ω : (κ → ℝ) × MNL.Row η κ) ∂MNL.base κ ρ, r' (MNL.seen A ω) = r (MNL.seen A ω)) ∧
+                        (∀ (ε : ℝ),
+                            0 < ε →
+                              Filter.Tendsto
+                                (fun j =>
+                                  (MNL.data ρ (N j) (D j)).real
+                                    {x |
+                                      ε <
+                                        |MNL.minLoss x -
+                                            ∫ (ω : (κ → ℝ) × MNL.Row η κ),
+                                              MNL.loss (MNL.out A L r ω) ω.2.2 ∂MNL.base κ ρ|})
+                                Filter.atTop (nhds 0)) ∧
+                          ∀ (e : (j : ℕ) → MNL.Sample η κ (N j) (D j) → ℝ),
+                            (∀ (θ : ℝ),
+                                0 < θ →
+                                  Filter.Tendsto (fun j => (MNL.data ρ (N j) (D j)).real {x | θ < e j x}) Filter.atTop
+                                    (nhds 0)) →
+                              ∀ (ε : ℝ),
+                                0 < ε →
+                                  Filter.Tendsto
+                                    (fun j =>
+                                      (MNL.data ρ (N j) (D j)).real
+                                        {x |
+                                          ∃ Q L',
+                                            MNL.Flat Q ∧
+                                              MNL.Flat L' ∧
+                                                MNL.avgLoss x Q L' ≤ MNL.minLoss x + e j x ∧
+                                                  (ε ≤ Access.Hull.sqn (Q.transpose * Q - A) ∨
+                                                    ε ≤ Access.Hull.sqn (L' - L) ∨
+                                                      ENNReal.ofReal ε ≤
+                                                          Access.W2 (MNL.trained x.1 (MNL.scores x Q L'))
+                                                            (MNL.witLaw ρ A L r) ∨
+                                                        ENNReal.ofReal ε <
+                                                          Access.W2 (MNL.fresh ρ Q L') (MNL.freshLimit ρ A L))})
+                                    Filter.atTop (nhds 0)) ∧
+                (MNL.weakThr ρ ≤ δ →
+                  (∀ (A : Matrix κ κ ℝ) (L : Matrix η κ ℝ) (J : Matrix κ κ ℝ) (r : (κ → ℝ) × MNL.Row η κ → κ → ℝ),
+                      ¬MNL.Solves ρ δ A L J r) ∧
+                    ∀ (e : (j : ℕ) → MNL.Sample η κ (N j) (D j) → ℝ),
+                      (∀ (θ : ℝ),
+                          0 < θ →
+                            Filter.Tendsto (fun j => (MNL.data ρ (N j) (D j)).real {x | θ < e j x}) Filter.atTop
+                              (nhds 0)) →
+                        ∀ (K : ℝ),
+                          Filter.Tendsto
+                            (fun j =>
+                              (MNL.data ρ (N j) (D j)).real
+                                {x |
+                                  ∃ Q L,
+                                    MNL.avgLoss x Q L ≤ MNL.minLoss x + e j x ∧
+                                      Access.Hull.sqn Q + Access.Hull.sqn L ≤ K})
+                            Filter.atTop (nhds 0))
+'MNL.likelihood' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.likely_exists : ∀ {η κ : Type} [inst : Fintype η] [DecidableEq η] [inst_2 : Fintype κ] [inst_3 : DecidableEq κ]
+  [inst_4 : TopologicalSpace κ] [DiscreteTopology κ] [inst_6 : MeasurableSpace κ] [BorelSpace κ]
+  {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ} {o : Option η},
+  MNL.Model ρ o → 0 < δ → δ < MNL.weakThr ρ → ∃ A L r, MNL.Likely ρ δ A L r
+'MNL.likely_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.solves_iff : ∀ {η κ : Type} [inst : Fintype η] [DecidableEq η] [inst_2 : Fintype κ] [inst_3 : DecidableEq κ]
+  [inst_4 : TopologicalSpace κ] [DiscreteTopology κ] [inst_6 : MeasurableSpace κ] [BorelSpace κ]
+  {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ} {o : Option η},
+  MNL.Model ρ o → 2 ≤ Fintype.card κ → 0 < δ → ((∃ A L J r, MNL.Solves ρ δ A L J r) ↔ δ < MNL.weakThr ρ)
+'MNL.solves_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.likelihood_groups : ∀ {η κ : Type} [inst : Fintype η] [DecidableEq η] [inst_2 : Fintype κ] [inst_3 : DecidableEq κ]
+  [inst_4 : TopologicalSpace κ] [inst_5 : DiscreteTopology κ] [inst_6 : MeasurableSpace κ] [inst_7 : BorelSpace κ]
+  {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ} {o : Option η}
+  {π : Setoid κ},
+  MNL.Model ρ o →
+    2 ≤ Fintype.card κ →
+      0 < δ →
+        (∀ (i j : κ), i ≠ j → MNL.pairThr ρ i j ≠ δ) →
+          (∀ (i j : κ), π i j ↔ i = j ∨ δ < MNL.pairThr ρ i j) →
+            ∀ {N D : ℕ → ℕ},
+              Filter.Tendsto N Filter.atTop Filter.atTop →
+                Filter.Tendsto (fun j => ↑(D j) / ↑(N j)) Filter.atTop (nhds δ) →
+                  (∀ (g : MNL.Block π),
+                      2 ≤ Fintype.card (MNL.Mem π g) →
+                        δ / MNL.mass ρ (MNL.into π g) < MNL.weakThr (MNL.part ρ (MNL.into π g))) ∧
+                    ∃ A L r,
+                      (∀ (g : MNL.Block π), MNL.Share ρ δ π g (A g) (L g) (r g)) ∧
+                        (∀ (ε : ℝ),
+                            0 < ε →
+                              Filter.Tendsto
+                                (fun j =>
+                                  (MNL.data ρ (N j) (D j)).real
+                                    {x |
+                                      ε <
+                                        |MNL.minLoss x -
+                                            ∑ g,
+                                              MNL.mass ρ (MNL.into π g) *
+                                                ∫ (ω : (MNL.Mem π g → ℝ) × MNL.Row η (MNL.Mem π g)),
+                                                  MNL.loss (MNL.out (A g) (L g) (r g) ω)
+                                                    ω.2.2 ∂MNL.base (MNL.Mem π g) (MNL.part ρ (MNL.into π g))|})
+                                Filter.atTop (nhds 0)) ∧
+                          ∀ (e : (j : ℕ) → MNL.Sample η κ (N j) (D j) → ℝ),
+                            (∀ (θ : ℝ),
+                                0 < θ →
+                                  Filter.Tendsto (fun j => (MNL.data ρ (N j) (D j)).real {x | θ < e j x}) Filter.atTop
+                                    (nhds 0)) →
+                              (∀ (g : MNL.Block π) (ε : ℝ),
+                                  0 < ε →
+                                    Filter.Tendsto
+                                      (fun j =>
+                                        (MNL.data ρ (N j) (D j)).real
+                                          {x |
+                                            ∃ Q L',
+                                              MNL.avgLoss x Q L' ≤ MNL.minLoss x + e j x ∧
+                                                (x.1, MNL.cols π g Q * MNL.cent (MNL.Mem π g),
+                                                    MNL.cols π g L' * MNL.cent (MNL.Mem π g),
+                                                    MNL.predictor x (MNL.cols π g Q * MNL.cent (MNL.Mem π g))
+                                                      (MNL.cols π g L' * MNL.cent (MNL.Mem π g))) ∈
+                                                  MNL.strayed (A g) (L g)
+                                                    (MNL.predLaw ρ (A g) (L g) (MNL.stretch (MNL.into π g) (r g))) ε
+                                                    (N j) (D j)})
+                                      Filter.atTop (nhds 0)) ∧
+                                (∀ (ε : ℝ),
+                                    0 < ε →
+                                      Filter.Tendsto
+                                        (fun j =>
+                                          (MNL.data ρ (N j) (D j)).real
+                                            {x |
+                                              ∃ Q L',
+                                                MNL.avgLoss x Q L' ≤ MNL.minLoss x + e j x ∧
+                                                  ε ≤ (↑(N j))⁻¹ * ∑ i, MNL.leak π (x.1 i).2 (MNL.scores x Q L' i)})
+                                        Filter.atTop (nhds 0)) ∧
+                                  ∀ (F : MNL.Row η κ × (κ → ℝ) → ℝ),
+                                    Continuous F →
+                                      (∃ M, ∀ (q : MNL.Row η κ × (κ → ℝ)), |F q| ≤ M) →
+                                        (∃ K,
+                                            ∀ (b : MNL.Row η κ) (u v : κ → ℝ),
+                                              |F (b, u) - F (b, v)| ≤ K * ∑ j, |u j - v j|) →
+                                          ∀ (ε : ℝ),
+                                            0 < ε →
+                                              Filter.Tendsto
+                                                (fun j =>
+                                                  (MNL.data ρ (N j) (D j)).real
+                                                    {x |
+                                                      ∃ Q L',
+                                                        MNL.avgLoss x Q L' ≤ MNL.minLoss x + e j x ∧
+                                                          ε ≤ |(↑(N j))⁻¹ * ∑ i, ⋯ - MNL.mixed ρ π A L r F|})
+                                                Filter.atTop (nhds 0)
+'MNL.likelihood_groups' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.leak_dist : ∀ {κ : Type} [inst : Fintype κ] [DecidableEq κ] [inst_2 : TopologicalSpace κ] [DiscreteTopology κ]
+  [inst_4 : MeasurableSpace κ] [BorelSpace κ] {π : Setoid κ} (l : κ) (y : κ → ℝ),
+  ∑ j, |MNL.soft y j - MNL.plus π (MNL.cls π l) (MNL.soft fun i => y ↑i) j| = 2 * MNL.leak π l y
+'MNL.leak_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+@MNL.group_below : ∀ {η κ : Type} [inst : Fintype η] [DecidableEq η] [inst_2 : Fintype κ] [inst_3 : DecidableEq κ]
+  [inst_4 : TopologicalSpace κ] [DiscreteTopology κ] [inst_6 : MeasurableSpace κ] [BorelSpace κ]
+  {ρ : MeasureTheory.Measure (MNL.Row η κ)} [MeasureTheory.IsProbabilityMeasure ρ] {δ : ℝ} {o : Option η} {G : Type}
+  [inst_9 : Fintype G] [inst_10 : DecidableEq G] [inst_11 : Nonempty G] [inst_12 : TopologicalSpace G]
+  [DiscreteTopology G] [inst_14 : MeasurableSpace G] [BorelSpace G],
+  MNL.Model ρ o →
+    0 < δ →
+      (∀ (i j : κ), i ≠ j → MNL.pairThr ρ i j ≠ δ) →
+        ∀ {f : G → κ},
+          Function.Injective f →
+            (∀ (i j : κ), i ∈ Set.range f → ((MNL.finest ρ δ) i j ↔ j ∈ Set.range f)) →
+              2 ≤ Fintype.card G → δ / MNL.mass ρ f < MNL.weakThr (MNL.part ρ f)
+'MNL.group_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Ball.brouwer : ∀ {ι : Type u_1} [Fintype ι] {K : Set (EuclideanSpace ℝ ι)},
+  IsCompact K →
+    Convex ℝ K →
+      K.Nonempty →
+        ∀ {f : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι}, ContinuousOn f K → Set.MapsTo f K K → ∃ x ∈ K, f x = x
+'Ball.brouwer' depends on axioms: [propext, Classical.choice, Quot.sound]

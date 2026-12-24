@@ -1,33 +1,52 @@
 # Partial separation in multinomial regression
 
-Proof companion for Joshua Nunley's paper, version 1.0.0.
+Lean companion for Joshua Nunley's paper, [Hexagon 2612.05541](https://hexagonmath.org/abs/2612.05541).
 
-A model can lose its finite maximum likelihood estimate while two classes are still inseparable. In a proportional Gaussian design, the paper identifies which class pairs can split, the groups forced to stay together, the limiting fitted probabilities and the behavior of near optimizers at the first split. It allows a fixed number of signal features and an optional intercept. The noise coefficient Gram is a variable and may be singular. A separate hard-margin result identifies a training law and a support fraction.
+A multinomial model can lose its finite maximum likelihood estimate while two classes are still inseparable. In a proportional Gaussian design the paper identifies which pairs of classes can split, the groups that must stay together, the best joint margin, and the limits of maximum likelihood fits before, at and after the first split. It allows a fixed number of observed features, whose coefficients can be charged or left free.
 
-**Verification is partial.** The [proof map](PROOFS.md) distinguishes each checked implication from its inputs. In particular the Gaussian interpolation, continuity and existence of the covariance coupling, passage between the population and the sample, and existence of the matrix multiplier need the written arguments. No numerical calculation enters a theorem.
+[From the paper to Lean](PROOFS.md) · [Reproducing the checks](VERIFY.md) · [Statements as Lean displays them](evidence/Statements.log)
 
-## Start here
+## What is proved
 
-* [Unique finite block fit](lean/Unique.lean) proves existence and uniqueness from a finite linear design with no nonzero weak separator.
-* [Partial separation](lean/Sample.lean) starts from the individual block minima and a strict separator of the groups. It identifies the full loss infimum and proves nonattainment. [Fitted probabilities](lean/Probability.lean) bounds the total distance to the conditional fits by twice the excess loss.
-* [The first boundary](lean/Boundary.lean) handles departure from any fixed norm ball given a weak population witness, a pair of bounded comparisons and a vanishing optimization error.
-* [Specified pair](lean/Retain.lean), [refinement](lean/Assemble.lean) and [thresholds](lean/Hierarchy.lean) check different stages of the classification argument. The proof map lists the intervening steps.
-* [Matrix sign](lean/Interpolation.lean), [cell order](lean/Cells.lean) and [completion](lean/Completion.lean) check three parts of the comparison and its application.
+Theorems 1 to 4 and 9, Corollary 5 and Lemmas 6 to 8 of the paper are proved in Lean, without unproved hypotheses.
+
+| Claim in the paper | Lean |
+|---|---|
+| Theorem 1, thresholds of pairs and partitions, strict separation, and maximum likelihood within the groups | `class_partition` |
+| Theorem 2, least cost of a unit margin, best margin, laws of nearly optimal fits, support fraction | `joint_margin` |
+| The matrix test is equivalent to one displacement | `testValue_eq`, `Affordable.passes` |
+| Theorem 3, one rotation for every test and for sets of pairs | `rotate`, `pair_frame` |
+| Theorem 4, the matrix Gaussian min–max theorem | `ordered`, `Ordered.chain`, `Ordered.agree` |
+| Corollary 5, convex losses | `convex_rotate` |
+| Lemma 6, correcting small errors on every row | `correct_margin` |
+| Lemma 7, keeping a specified pair apart | `pair_split` |
+| Lemma 8, extending a conditional split | `refine_split` |
+| Theorem 9, the limiting maximum likelihood equations, their unique solution exactly below the first split, and divergence from the first split on | `likelihood` |
+| The full likelihood beyond the first split: limit of the least loss, laws of the groups, limit of the fitted probabilities | `likelihood_groups` |
+
+Not proved here yet: Corollary 10 on symmetric classes, the formulas and numerical constants after it, and the example of a rare third class.
+
+No file contains `sorry`, an added axiom or `native_decide`.
 
 ## Replay
 
-Use Python 3.10 or newer, Git, Bash and elan. From a clean checkout run
+You need Python 3.10 or later, Git and [elan](https://github.com/leanprover/elan).
 
 ```sh
-python3 -B verify.py
+cd lean
+lake exe cache get
+cd ..
+python3 verify.py
 ```
 
-The driver checks [source hashes](evidence/sources.sha256), runs [exact diagnostics](tests/exact.py), compiles all 28 project modules with Lean 4.33.1, audits named axiom reports and selected proof dependencies, and replays the modules through Lean’s kernel. See [reproduction details](VERIFY.md) and [recorded output](evidence/clean.log).
+This compiles every module in a new directory with warnings as errors, follows every constant to its axioms, compares the displayed statements with the stored ones, replays this paper's modules in the Lean kernel and checks that changed statements are rejected. `python3 verify.py records` checks the stored records without Lean. See [VERIFY.md](VERIFY.md).
 
-As a finite example take two groups, {1,2} and {3}. For a row of label 1 with exponentiated scores (2,3,1), adding log m to the first two logits gives probabilities (2m,3m,1)/(5m+1). The conditional probability vector is (2/5,3/5,0). Their distance in the sum of absolute values equals 2/(5m+1). No finite positive m suppresses the third class entirely. The code tests this identity on a grid of exact rational probabilities. The theorem treats linear scores simultaneously on all rows.
+## Folders
 
-## Provenance
+* [lean](lean) holds the modules of this paper. [Classes.lean](lean/Classes.lean), [Joint.lean](lean/Joint.lean) and [Likelihood.lean](lean/Likelihood.lean) contain the main theorems and are good places to start.
+* [lean/Access](lean/Access) and [lean/Bands](lean/Bands) are copies of modules from [projection-access](https://github.com/joshnunley/projection-access) and [empty-bands](https://github.com/joshnunley/empty-bands). Only their import lines differ. [checks/copies.py](checks/copies.py) has the commits and compares the copies with them.
+* [v1.0.0](https://github.com/joshnunley/multinomial-separation/tree/v1.0.0) is the companion cited by version 1 of the paper. Its 28 modules are unchanged here.
 
-This companion includes all local proof sources. The price argument adapts the separation method in the author's *Multiclass separation at every real margin*. That paper studies an orthonormal frame and independent uniform labels. No theorem or build artifact from that repository is required here. The manuscript discusses Panchenko's positivity principle and prior Gaussian comparisons. It does not require the author's projection law.
+## Who wrote this
 
-Joshua Nunley directed the research. OpenAI Codex (GPT-6) contributed extensively to the arguments, writing, proof code, verification and technical review. Model review is distinct from human review.
+Joshua Nunley directed this work. OpenAI Codex (GPT-6) contributed extensively to the mathematics and the writing of the paper, and wrote the 28 modules of v1.0.0. Claude (Anthropic) formalized the results for random samples and their limits in Lean (77 of the 105 modules in `lean/`, not counting the file that imports them all), working from the written proofs by Codex. The two source repositories state who wrote the copied modules. No human has independently reviewed the Lean files.
